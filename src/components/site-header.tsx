@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
+import { LogoMark } from "./brand";
 import { Button, buttonVariants } from "./ui/button";
 import { LanguageSwitcher, ThemeSwitcher } from "./preferences";
 
 export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-      <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-foreground text-background">A</span>
+      <LogoMark />
       AZLA
     </Link>
   );
@@ -20,7 +21,7 @@ export function SiteHeader() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const links = (["features", "pricing", "faq"] as const).map((key) => (
-    <Link key={key} href={`/#${key}`} onClick={() => setOpen(false)} className="text-sm text-muted-foreground hover:text-foreground">
+    <Link key={key} href={key === "pricing" ? "/pricing" : `/#${key}`} onClick={() => setOpen(false)} className="text-sm text-muted-foreground hover:text-foreground">
       {t(`nav.${key}`)}
     </Link>
   ));

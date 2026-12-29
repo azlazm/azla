@@ -16,15 +16,22 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@100mslive/hms-video-store": "^0.15.4",
+    "@livekit/components-react": "^2.9.26",
+    "@livekit/components-styles": "^1.2.0",
+    "@livekit/track-processors": "^0.9.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "livekit-client": "^2.26.3",
+    "livekit-server-sdk": "^2.21.0",
     "lucide-react": "^1.0.0",
     "next": "^16.5.3",
     "next-themes": "^0.4.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^3.0.0",
     "zod": "^4.6.7"
   },

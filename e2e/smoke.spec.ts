@@ -9,8 +9,7 @@ test("switches language and theme and keeps both", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
-test("unfinished features say so", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Start meeting/ }).click();
-  await expect(page.getByText("This feature is not available yet.")).toBeVisible();
+test("protected pages require sign-in", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/sign-in/);
 });

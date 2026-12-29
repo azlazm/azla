@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getEnv } from "@/lib/env";
 import type { MessageKey } from "@/lib/i18n/en";
 import { createClient } from "@/lib/supabase/server";
-import { displayName, email, password, registerSchema, signInSchema } from "./schemas";
+import { displayName, email, password, registerSchema, safeNext, signInSchema } from "./schemas";
 
 export type FormState = { message?: MessageKey; ok?: boolean };
 
@@ -15,8 +15,10 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   if (!supabase) return { message: "auth.notConfigured" };
   const { error } = await supabase.auth.signInWithPassword(input.data);
-  if (error) return { message: error.status === 429 ? "auth.rateLimited" : "auth.badCredentials" };
-  redirect("/app");
+  if (error) return { message: error.code === "user_banned" ? "auth.suspended" : error.status === 429 ? "auth.rateLimited" : "auth.badCredentials" };
+  // A restricted account goes straight to the status page.
+  if ((await supabase.rpc("my_account_blocked")).data === true) redirect("/suspended");
+  redirect(safeNext(String(form.get("next") ?? "")));
 }
 
 export async function register(_: FormState, form: FormData): Promise<FormState> {
@@ -27,10 +29,15 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const { data, error } = await supabase.auth.signUp({
     email: input.data.email,
     password: input.data.password,
-    options: { data: { display_name: input.data.displayName }, emailRedirectTo: `${getEnv()!.siteUrl}/auth/confirm` },
+    options: { data: { display_name: input.data.displayName }, emailRedirectTo: `${getEnv()!.siteUrl}/auth/confirm?next=${safeNext(String(form.get("next") ?? ""))}` },
   });
-  if (error) return { message: error.status === 429 ? "auth.rateLimited" : "auth.failed" };
-  if (data.session) redirect("/app");
+  if (error) {
+    if (error.code === "over_email_send_rate_limit") return { message: "auth.emailLimit" };
+    if (error.code === "email_address_not_authorized") return { message: "auth.emailBlocked" };
+    console.error("Sign-up failed", error.code, error.status);
+    return { message: error.status === 429 ? "auth.rateLimited" : "auth.failed" };
+  }
+  if (data.session) redirect(safeNext(String(form.get("next") ?? "")));
   return { message: "auth.checkEmail", ok: true };
 }
 
@@ -42,6 +49,7 @@ export async function forgotPassword(_: FormState, form: FormData): Promise<Form
   const { error } = await supabase.auth.resetPasswordForEmail(input.data, {
     redirectTo: `${getEnv()!.siteUrl}/auth/confirm?next=/reset-password`,
   });
+  if (error?.code === "over_email_send_rate_limit") return { message: "auth.emailLimit" };
   if (error?.status === 429) return { message: "auth.rateLimited" };
   // Same answer whether or not the address has an account.
   return { message: "auth.resetSent", ok: true };
@@ -52,8 +60,14 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
   if (!input.success) return { message: "auth.invalid" };
   const supabase = await createClient();
   if (!supabase) return { message: "auth.notConfigured" };
+  // Accounts with an authenticator must pass it before the password can change.
+  if (form.has("factorId")) {
+    const factorId = String(form.get("factorId"));
+    const code = String(form.get("code") ?? "");
+    if (!/^\d{6}$/.test(code) || (await supabase.auth.mfa.challengeAndVerify({ factorId, code })).error) return { message: "admin.badCode" };
+  }
   const { error } = await supabase.auth.updateUser({ password: input.data });
-  if (error) return { message: "auth.failed" };
+  if (error) return { message: error.code === "same_password" ? "auth.samePassword" : "auth.failed" };
   return { message: "auth.passwordSaved", ok: true };
 }
 

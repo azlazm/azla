@@ -1,6 +1,7 @@
 import { AuthForm } from "@/components/auth/forms";
+import { safeNext } from "@/lib/auth/schemas";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
-  return <AuthForm mode="signIn" initial={error === "link" ? "auth.badLink" : undefined} />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+  const { error, next } = await searchParams;
+  return <AuthForm mode="signIn" initial={error === "link" ? "auth.badLink" : undefined} next={next ? safeNext(next) : undefined} />;
 }

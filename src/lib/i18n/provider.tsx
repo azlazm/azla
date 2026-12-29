@@ -1,11 +1,23 @@
 "use client";
 
-import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { en, type MessageKey } from "./en";
 import { id } from "./id";
+import { direction, isLocale, type Locale } from "./locales";
 
-export type Locale = "en" | "id";
-const dictionaries = { en, id };
+export type { Locale };
+type Dictionary = Record<MessageKey, string>;
+const dictionaries: Partial<Record<Locale, Dictionary>> = { en, id };
+// Downloaded only by people who choose them.
+const loaders: Partial<Record<Locale, () => Promise<Dictionary>>> = {
+  es: () => import("./es").then((m) => m.es),
+  ar: () => import("./ar").then((m) => m.ar),
+  zh: () => import("./zh").then((m) => m.zh),
+  pt: () => import("./pt").then((m) => m.pt),
+  fr: () => import("./fr").then((m) => m.fr),
+  de: () => import("./de").then((m) => m.de),
+  ja: () => import("./ja").then((m) => m.ja),
+};
 const STORAGE_KEY = "azla-locale";
 const listeners = new Set<() => void>();
 let memory: Locale = "en";
@@ -13,7 +25,7 @@ let memory: Locale = "en";
 function read(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "id") return saved;
+    if (isLocale(saved)) return saved;
   } catch {}
   return memory;
 }
@@ -33,11 +45,21 @@ const I18nContext = createContext<Value>({ locale: "en", setLocale: write, t: (k
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const locale = useSyncExternalStore(subscribe, read, () => "en" as const);
-  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+  const [, setLoaded] = useState<Locale | null>(null);
+  useEffect(() => {
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : locale; // picks Simplified Chinese glyphs
+    document.documentElement.dir = direction(locale);
+    if (!dictionaries[locale]) loaders[locale]?.().then((d) => { dictionaries[locale] = d; setLoaded(locale); }).catch(() => {});
+  }, [locale]);
   return (
-    <I18nContext.Provider value={{ locale, setLocale: write, t: (k) => dictionaries[locale][k] }}>
+    <I18nContext.Provider value={{ locale, setLocale: write, t: (k) => (dictionaries[locale] ?? en)[k] }}>
       {children}
     </I18nContext.Provider>
   );
 }
 export const useI18n = () => useContext(I18nContext);
+
+/** True once the person picked a language on this device. */
+export function hasSavedLocale(): boolean {
+  try { return isLocale(localStorage.getItem(STORAGE_KEY)); } catch { return false; }
+}

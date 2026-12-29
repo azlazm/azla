@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Account } from "@/components/auth/account";
 import { Settings } from "@/components/pages";
+import { Diagnostics } from "@/components/diagnostics";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Page() {
@@ -16,6 +17,7 @@ export default async function Page() {
     <>
       <Settings />
       {profile && <Account profile={profile} />}
+      <div className="mt-8"><Diagnostics /></div>
     </>
   );
 }

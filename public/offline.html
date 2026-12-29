@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AZLA</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; box-sizing: border-box; font-family: system-ui, sans-serif; background: #ffffff; color: #0a0a0a; text-align: center; }
+  main { max-width: 24rem; }
+  img { width: 72px; height: 72px; }
+  button { margin-top: 1rem; border: 0; border-radius: 999px; padding: 0.7rem 1.4rem; font: inherit; font-weight: 600; background: #0a0a0a; color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { body { background: #0a0a0a; color: #fafafa; } button { background: #fafafa; color: #0a0a0a; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon-192.png" alt="">
+  <h1 id="title">You are offline</h1>
+  <p id="body">An internet connection is required for AZLA meetings. Check your connection, then try again.</p>
+  <button type="button" id="retry">Try again</button>
+</main>
+<script>
+  var text = {"en": ["You are offline", "An internet connection is required for AZLA meetings. Check your connection, then try again.", "Try again"], "id": ["Anda sedang offline", "Rapat AZLA memerlukan koneksi internet. Periksa koneksi Anda, lalu coba lagi.", "Coba lagi"], "es": ["Sin conexión", "Las reuniones de AZLA necesitan conexión a internet. Revisa tu conexión y vuelve a intentarlo.", "Reintentar"], "ar": ["أنت غير متصل", "تتطلب اجتماعات AZLA اتصالًا بالإنترنت. تحقق من اتصالك ثم أعد المحاولة.", "إعادة المحاولة"], "zh": ["当前处于离线状态", "AZLA 会议需要网络连接。请检查网络后重试。", "重试"], "pt": ["Você está offline", "As reuniões do AZLA precisam de internet. Verifique a conexão e tente novamente.", "Tentar novamente"], "fr": ["Vous êtes hors ligne", "Les réunions AZLA nécessitent une connexion Internet. Vérifiez votre connexion puis réessayez.", "Réessayer"], "de": ["Du bist offline", "AZLA-Meetings benötigen eine Internetverbindung. Prüfe deine Verbindung und versuche es erneut.", "Erneut versuchen"], "ja": ["オフラインです", "AZLA のミーティングにはインターネット接続が必要です。接続を確認して、もう一度お試しください。", "再試行"]};
+  var lang = "en";
+  try { lang = localStorage.getItem("azla-locale") || "en"; } catch (e) {}
+  if (!text[lang]) lang = "en";
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  ["title", "body", "retry"].forEach(function (id, i) { document.getElementById(id).textContent = text[lang][i]; });
+  document.getElementById("retry").onclick = function () { location.reload(); };
+  addEventListener("online", function () { location.reload(); });
+</script>
+</body>
+</html>

@@ -2,8 +2,8 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root { --background: #ffffff; --foreground: #0a0a0a; --muted: #f2f2f2; --muted-foreground: #5c5c5c; --border: #e3e3e3; color-scheme: light; }
-.dark { --background: #0a0a0a; --foreground: #fafafa; --muted: #1c1c1c; --muted-foreground: #a3a3a3; --border: #2b2b2b; color-scheme: dark; }
+:root { --background: #ffffff; --surface: #ffffff; --foreground: #0a0a0a; --muted: #f2f2f2; --muted-foreground: #5c5c5c; --border: #e3e3e3; --primary: #0a0a0a; --primary-2: #0a0a0a; --on-primary: #ffffff; --primary-soft: #f2f2f2; --teal: #0a0a0a; --violet: #5c5c5c; --success: #15803d; --warning: #8a5a00; --danger: #c81e1e; color-scheme: light; }
+.dark { --background: #0a0a0a; --surface: #0a0a0a; --foreground: #fafafa; --muted: #1c1c1c; --muted-foreground: #a3a3a3; --border: #2b2b2b; --primary: #fafafa; --primary-2: #fafafa; --on-primary: #0a0a0a; --primary-soft: #1c1c1c; --teal: #fafafa; --violet: #a3a3a3; --success: #4ade80; --warning: #fbbf24; --danger: #f87171; color-scheme: dark; }
 
 @theme inline {
   --color-background: var(--background);
@@ -11,9 +11,55 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-teal: var(--teal);
+  --color-violet: var(--violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --shadow-card: 0 0 #0000;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
 
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* Meeting stage: tiles are never re-created; only their order and size change. */
+.az-stage { display: grid; gap: 4px; padding: 4px; height: 100%; overflow-y: auto; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: max(8rem, calc((100% - (var(--rows) - 1) * 4px) / var(--rows))); }
+.az-stage > * { position: relative; min-width: 0; min-height: 0; cursor: pointer; }
+.az-stage .lk-participant-tile { width: 100%; height: 100%; }
+.az-stage .lk-focus-toggle-button { display: none; }
+.az-stage[data-focus] { grid-auto-rows: max(5rem, calc((100% - 12px) / 4)); }
+.az-stage > [data-focused] { grid-column: 1 / -1; grid-row: span 3; }
+@media (max-width: 640px) {
+  .az-stage { grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr)); }
+  /* Two people on a phone held upright: one above the other. */
+  .az-stage[data-count="2"]:not([data-focus]) { grid-template-columns: 1fr; grid-auto-rows: calc(50% - 2px); }
+}
+.az-stage[data-focus] > :not([data-focused]) .az-hand { font-size: 1rem; padding: 0.125rem 0.5rem; }
+.az-stage > [data-focused]:only-child { grid-row: span 4; }
+.az-float { animation: az-float 3s ease-out forwards; }
+@keyframes az-float { from { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } to { transform: translateY(-45vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .az-float { animation: none; } }
+
+/* Show the own preview unmirrored while a picture background is on, so its text reads correctly. */
+html[data-virtual-bg] .az-stage .lk-participant-tile[data-lk-local-participant="true"] video { transform: none; }
+
+/* Filled accent. Black on white, or white on black. */
+@utility az-gradient { background-color: var(--foreground); color: var(--background); }
+/* Decorative glow, switched off until a colour palette is chosen. */
+@utility az-glow { background-image: none; }
+
+/* Feature carousel: a native scroll strip, so touch swipe and keyboard work without script. */
+.az-rail { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-block: 0.25rem 0.75rem; }
+.az-rail::-webkit-scrollbar { display: none; }
+.az-rail > * { flex: 0 0 85%; scroll-snap-align: start; }
+@media (min-width: 640px) { .az-rail > * { flex-basis: calc((100% - 1rem) / 2); } }
+@media (min-width: 1024px) { .az-rail > * { flex-basis: calc((100% - 2rem) / 3); } }
+@media (prefers-reduced-motion: reduce) { .az-rail { scroll-behavior: auto; } }
+
