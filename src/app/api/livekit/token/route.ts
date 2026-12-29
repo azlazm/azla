@@ -6,12 +6,11 @@ import { enforceTimeLimit } from "@/lib/meetings/limit";
 import { parseCode } from "@/lib/meetings/schemas";
 import type { Lobby, Person } from "@/lib/meetings/types";
 import { createClient } from "@/lib/supabase/server";
-import { chooseProvider, hmsJoin, reportLiveKitFailure } from "@/lib/video/hms";
 
 const body = z.object({ code: z.string().max(200) });
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Issues a short-lived video token (LiveKit, or 100ms as the backup), only to people the database has admitted. */
+/** Issues a short-lived LiveKit token, only to people the database has admitted. */
 export async function POST(request: NextRequest) {
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return fail(403, "forbidden");
@@ -47,18 +46,8 @@ export async function POST(request: NextRequest) {
   if (!me || !rules.data || !mode) return fail(403, "forbidden");
 
   if (capacity.error) return fail(503, "not_configured");
-  // Decided here, never by the browser.
-  const choice = await chooseProvider(lobby.id);
-  if (choice.provider === "hms") {
-    const joined = await hmsJoin(lobby.id, choice.room, { id: me.user_id, role: me.role }, capacity.data as number);
-    if (joined === "full") return fail(409, "room_full");
-    if (!joined) return fail(503, "not_configured");
-    return NextResponse.json({ provider: "hms", token: joined.token }, { headers: { "Cache-Control": "no-store" } });
-  }
-
   const host = ((people.data ?? []) as Person[]).find((p) => p.role === "host")?.user_id;
   const seat = await reserveSeat(lobby.id, me.user_id, host, capacity.data as number);
-  if (seat === "unavailable") await reportLiveKitFailure();
   if (seat !== "ok") return seat === "full" ? fail(409, "room_full") : fail(503, "not_configured");
 
   const result = await joinToken(lobby.id, me.user_id, me.display_name, me.role, { ...rules.data, webinar: mode.webinar, presenter: mode.presenters.includes(me.user_id) });

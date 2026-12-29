@@ -25,8 +25,6 @@ import { handRank } from "@/lib/meetings/hands";
 import { liveReactions, type Signal } from "@/lib/meetings/signals";
 import { useHands } from "@/lib/meetings/use-hands";
 import { useSignals } from "@/lib/meetings/use-signals";
-import { createClient } from "@/lib/supabase/client";
-import { useHms } from "@/lib/video/use-hms";
 import { settingKeys, type ManageAction, type SettingKey } from "@/lib/meetings/schemas";
 import type { Lobby, Person, RoomSettings } from "@/lib/meetings/types";
 import { download, toIcs } from "@/lib/meetings/files";
@@ -35,7 +33,6 @@ import { Diagnostics } from "@/components/diagnostics";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LanguageSwitcher, ThemeSwitcher } from "@/components/preferences";
 import { Stage, type Floating } from "./call";
-import { HmsStage } from "./hms-stage";
 import { Chat } from "./chat";
 import { Polls } from "./polls";
 import { Whiteboard } from "./whiteboard";
@@ -116,17 +113,9 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
   };
 
   // Video connection
-  const livekitState = useConnectionState(room);
-  const local = useLocalParticipant();
-  // 100ms is used only when the server answers the token request with it. One set of controls drives either.
-  const hms = useHms();
-  const backup = hms.snapshot;
-  const state = !backup ? livekitState
-    : backup.connected ? ConnectionState.Connected : backup.reconnecting ? ConnectionState.Reconnecting : ConnectionState.Connecting;
+  const state = useConnectionState(room);
   const connected = state === ConnectionState.Connected;
-  const isMicrophoneEnabled = backup ? backup.mic : local.isMicrophoneEnabled;
-  const isCameraEnabled = backup ? backup.camera : local.isCameraEnabled;
-  const isScreenShareEnabled = backup ? backup.screen : local.isScreenShareEnabled;
+  const { isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } = useLocalParticipant();
   const [joining, setJoining] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
@@ -139,21 +128,6 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     room.on(RoomEvent.Disconnected, look);
     return () => { room.off(RoomEvent.Disconnected, look); };
   }, [room, router]);
-  const onBackup = backup !== null;
-  const wasOnBackup = useRef(false);
-  useEffect(() => {
-    if (wasOnBackup.current && !onBackup) router.refresh();
-    wasOnBackup.current = onBackup;
-  }, [onBackup, router]);
-  // Tells the server this person is still connected, for usage estimates and the participant limit.
-  useEffect(() => {
-    if (!connected) return;
-    const supabase = createClient();
-    const beat = () => { void supabase.rpc("hms_heartbeat", { p_meeting: lobby.id }).then(() => {}); };
-    beat();
-    const id = setInterval(beat, 60000);
-    return () => clearInterval(id);
-  }, [connected, lobby.id]);
   const [mic, setMic] = useState(true);
   const [camera, setCamera] = useState(true);
   const [hd, setHd] = useState(true);
@@ -175,10 +149,6 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
       const data = await response.json();
       if (data.error === "maintenance") return setError("maint.blocked");
       if (!response.ok) return setError(response.status === 409 ? "call.full" : response.status === 503 ? "call.notConfigured" : response.status === 429 ? "auth.rateLimited" : "auth.failed");
-      if (data.provider === "hms") {
-        await hms.join(data.token, me?.display_name ?? "", { mic: mic && canSpeak, camera: camera && !viewer });
-        return;
-      }
       await room.connect(data.url, data.token);
       if (mic && canSpeak) await media("mic", () => room.localParticipant.setMicrophoneEnabled(true));
       if (camera && !viewer) await media("camera", () => room.localParticipant.setCameraEnabled(true, cameraOptions()));
@@ -189,9 +159,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     }
   }
 
-  const toggleMic = () => media("mic", () => backup ? hms.setMic(!isMicrophoneEnabled) : room.localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled));
-  const toggleCamera = () => media("camera", () => backup ? hms.setCamera(!isCameraEnabled) : room.localParticipant.setCameraEnabled(!isCameraEnabled, cameraOptions()));
-  const share = () => media("share", () => backup ? hms.setScreen(!isScreenShareEnabled) : room.localParticipant.setScreenShareEnabled(!isScreenShareEnabled,
+  const share = () => media("share", () => room.localParticipant.setScreenShareEnabled(!isScreenShareEnabled,
     // Slides and text need full resolution more than smooth motion, so send one sharp 1080p layer.
     { audio: true, contentHint: "detail", resolution: ScreenSharePresets.h1080fps15.resolution },
     { simulcast: false, screenShareEncoding: ScreenSharePresets.h1080fps15.encoding }));
@@ -308,7 +276,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
 
   async function leave() {
     if (handRank(hands, userId) >= 0) await changeHand(userId, false);
-    await Promise.all([room.disconnect(), hms.leave()]);
+    await room.disconnect();
     router.push("/app");
   }
 
@@ -317,8 +285,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
   if (panel === "chat" && seenMessages !== messages) setSeenMessages(messages);
   else if (seenMessages === null && messages > 0) setSeenMessages(messages);
   const onCount = useCallback((n: number) => setMessages(n), []);
-  const livekitCount = useParticipants().length;
-  const videoCount = backup ? backup.peers.length : livekitCount;
+  const videoCount = useParticipants().length;
   const invitation = `${lobby.title}\n${link}`;
   const icon = "size-5";
 
@@ -359,8 +326,6 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
                 <button type="button" disabled={joining} onClick={connect} className="h-12 rounded-full bg-white font-semibold text-black disabled:opacity-60">{t(joining ? "auth.wait" : "call.join")}</button>
               </div>
             </div>
-          ) : backup ? (
-            <HmsStage hms={hms} hands={hands} />
           ) : (
             <Stage webinar={optimistic.webinar} speakerView={speakerView} hands={hands} floating={floating} />
           )}
@@ -463,15 +428,15 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
               <div className="grid gap-3">
                 <div className="grid grid-cols-2 gap-2 lg:hidden">
                   <Button type="button" variant="outline" onClick={() => toggle("people")}>{t("room.people")} ({admitted.length})</Button>
-                  {!backup && <Button type="button" variant="outline" onClick={() => toggle("reactions")}>{t("room.reactions")}</Button>}
+                  <Button type="button" variant="outline" onClick={() => toggle("reactions")}>{t("room.reactions")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("board")}>{t("room.board")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("polls")}>{t("room.polls")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("info")}>{t("room.info")}</Button>
                   {canCapture && <Button type="button" variant="outline" disabled={!connected || !canShare} onClick={share}>{t("call.share")}</Button>}
                 </div>
-                {backup ? <p className="text-sm text-muted-foreground">{t("video.backupNotice")}</p> : <Button type="button" variant="outline" disabled={viewer} onClick={() => toggle("background")}>{t("room.background")}</Button>}
-                {!backup && <Button type="button" variant="outline" aria-pressed={speakerView} onClick={() => setSpeakerView(!speakerView)}>{t(speakerView ? "call.gallery" : "call.speakerView")}</Button>}
-                {connected && !backup && <>
+                <Button type="button" variant="outline" disabled={viewer} onClick={() => toggle("background")}>{t("room.background")}</Button>
+                <Button type="button" variant="outline" aria-pressed={speakerView} onClick={() => setSpeakerView(!speakerView)}>{t(speakerView ? "call.gallery" : "call.speakerView")}</Button>
+                {connected && <>
                   <Device kind="audioinput" label={t("call.chooseMic")} />
                   <Device kind="videoinput" label={t("call.chooseCamera")} />
                   <Device kind="audiooutput" label={t("call.speaker")} />
@@ -514,19 +479,19 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
 
       <nav aria-label={t("room.controls")} className="flex shrink-0 items-center justify-center gap-2 border-t border-border px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:gap-3">
         <ToolButton label={t("call.mic")} icon={isMicrophoneEnabled ? <Mic className={icon} /> : <MicOff className={icon} />} off={!isMicrophoneEnabled} busy={busy === "mic"} disabled={!connected || !canSpeak}
-          onClick={toggleMic} />
+          onClick={() => media("mic", () => room.localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled))} />
         <ToolButton label={t("call.camera")} icon={isCameraEnabled ? <Video className={icon} /> : <VideoOff className={icon} />} off={!isCameraEnabled} busy={busy === "camera"} disabled={!connected || viewer}
-          onClick={toggleCamera} />
+          onClick={() => media("camera", () => room.localParticipant.setCameraEnabled(!isCameraEnabled, cameraOptions()))} />
         {canCapture && <ToolButton wide label={t("call.share")} icon={<MonitorUp className={icon} />} active={isScreenShareEnabled} busy={busy === "share"} disabled={!connected || !canShare} onClick={share} />}
         <ToolButton label={t(raised ? "chat.lowerHand" : "chat.raiseHand")} icon={<HandIcon className={icon} />} active={raised} onClick={() => void changeHand(userId, !raised)} />
-        {!backup && <ToolButton wide label={t("room.reactions")} icon={<Smile className={icon} />} active={panel === "reactions"} onClick={() => toggle("reactions")} />}
+        <ToolButton wide label={t("room.reactions")} icon={<Smile className={icon} />} active={panel === "reactions"} onClick={() => toggle("reactions")} />
         <ToolButton label={t("room.chat")} icon={<MessageSquare className={icon} />} active={panel === "chat"} badge={unread} onClick={() => toggle("chat")} />
         <ToolButton wide label={t("room.people")} icon={<Users className={icon} />} active={panel === "people"} badge={moderator ? waiting.length + hands.length : 0} onClick={() => toggle("people")} />
-        {!backup && <ToolButton wide label={t("room.background")} icon={<ImageIcon className={icon} />} active={panel === "background"} disabled={viewer} onClick={() => toggle("background")} />}
+        <ToolButton wide label={t("room.background")} icon={<ImageIcon className={icon} />} active={panel === "background"} disabled={viewer} onClick={() => toggle("background")} />
         <ToolButton wide label={t("room.board")} icon={<PenLine className={icon} />} active={panel === "board"} onClick={() => toggle("board")} />
         <ToolButton wide label={t("room.polls")} icon={<ChartColumn className={icon} />} active={panel === "polls"} onClick={() => toggle("polls")} />
         <ToolButton wide label={t("room.info")} icon={<Info className={icon} />} active={panel === "info"} onClick={() => toggle("info")} />
-        {!backup && <ToolButton wide label={t(speakerView ? "call.gallery" : "call.speakerView")} icon={<LayoutGrid className={icon} />} active={speakerView} onClick={() => setSpeakerView(!speakerView)} />}
+        <ToolButton wide label={t(speakerView ? "call.gallery" : "call.speakerView")} icon={<LayoutGrid className={icon} />} active={speakerView} onClick={() => setSpeakerView(!speakerView)} />
         <ToolButton label={t("room.more")} icon={<Ellipsis className={icon} />} active={panel === "more"} badge={moderator && waiting.length ? waiting.length : 0} onClick={() => toggle("more")} />
         <ToolButton label={t("meeting.leave")} icon={<PhoneOff className={icon} />} danger onClick={() => void leave()} />
       </nav>

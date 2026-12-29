@@ -3,7 +3,6 @@ import type { createClient } from "@/lib/supabase/server";
 import { allowedSources, type MediaRules, type Role, type Source } from "@/lib/meetings/media";
 import { roomIsFull } from "@/lib/meetings/capacity";
 import type { Person } from "@/lib/meetings/types";
-import { hmsEnd, hmsRemove, hmsRooms } from "@/lib/video/hms";
 
 // Server only: never import this from a client component.
 function config() {
@@ -55,27 +54,8 @@ function samePermission(current: { canPublish?: boolean; canPublishSources?: Tra
   return !!current && current.canPublish === next.canPublish && list(current.canPublishSources) === list(next.canPublishSources);
 }
 
-/** Removes outsiders, and anyone whose host rights changed, from a 100ms room. */
-async function syncHms(supabase: Db, meeting: string) {
-  const rooms = await hmsRooms(meeting);
-  if (!rooms) return false;
-  if (!rooms.length) return true;
-  const people = await supabase.rpc("meeting_people", { p_meeting: meeting });
-  if (people.error) return false;
-  const admitted = new Map(((people.data ?? []) as Person[]).filter((p) => p.status === "admitted").map((p) => [p.user_id, p.role]));
-  return hmsRemove(meeting, ({ userId, role }) => {
-    const now = admitted.get(userId);
-    return !!now && role === (now === "participant" ? "guest" : "host");
-  });
-}
-
 /** Makes the live room match the database: removes outsiders and re-applies permissions. */
 export async function syncRoom(supabase: Db, meeting: string) {
-  const [livekit, hms] = await Promise.all([syncLiveKit(supabase, meeting), syncHms(supabase, meeting)]);
-  return livekit && hms;
-}
-
-async function syncLiveKit(supabase: Db, meeting: string) {
   const env = config();
   if (!env) return true;
   try {
@@ -103,11 +83,6 @@ async function syncLiveKit(supabase: Db, meeting: string) {
 }
 
 export async function closeRoom(meeting: string) {
-  const [livekit, hms] = await Promise.all([closeLiveKitRoom(meeting), hmsEnd(meeting)]);
-  return livekit && hms;
-}
-
-async function closeLiveKitRoom(meeting: string) {
   const env = config();
   if (!env) return true;
   try {
@@ -122,16 +97,11 @@ async function closeLiveKitRoom(meeting: string) {
 
 /** Disconnects everyone from every video room. Meetings themselves are not ended. */
 export async function closeAllRooms() {
-  const [livekit, hms] = await Promise.all([closeAllLiveKitRooms(), hmsEnd()]);
-  return livekit && hms;
-}
-
-async function closeAllLiveKitRooms() {
   const env = config();
   if (!env) return true;
   try {
     const rooms = await env.service.listRooms();
-    const done = await Promise.all(rooms.map((room) => closeLiveKitRoom(room.name)));
+    const done = await Promise.all(rooms.map((room) => closeRoom(room.name)));
     return done.every(Boolean);
   } catch (error) {
     console.error("LiveKit list failed", error);
@@ -185,11 +155,6 @@ export async function connectedIds(meeting: string) {
 
 /** Removes one person from every open room. */
 export async function disconnectUser(userId: string) {
-  const [livekit, hms] = await Promise.all([disconnectLiveKitUser(userId), hmsRemove(undefined, (peer) => peer.userId !== userId)]);
-  return livekit && hms;
-}
-
-async function disconnectLiveKitUser(userId: string) {
   const env = config();
   if (!env) return true;
   try {

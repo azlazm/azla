@@ -8,7 +8,7 @@ export type AuditRow = {
 };
 export const auditActions = [
   "admin_login", "admin_login_failed", "admin_mfa_enrolled", "admin_mfa_failed", "role_change",
-  "account_under_review", "account_suspended", "account_banned", "account_reactivated", "account_soft_deleted", "account_deleted", "premium_granted", "premium_revoked", "plan_updated", "qris_updated", "payment_approved", "payment_rejected", "capacity_updated", "meeting_deleted", "meeting_force_ended", "meeting_cancelled", "announcement_published", "report_reviewed", "report_exported", "appeal_under_review", "appeal_approved", "appeal_rejected", "maintenance_enabled", "maintenance_disabled", "maintenance_updated", "video_settings_updated",
+  "account_under_review", "account_suspended", "account_banned", "account_reactivated", "account_soft_deleted", "account_deleted", "premium_granted", "premium_revoked", "plan_updated", "qris_updated", "payment_approved", "payment_rejected", "capacity_updated", "meeting_deleted", "meeting_force_ended", "meeting_cancelled", "announcement_published", "report_reviewed", "report_exported", "appeal_under_review", "appeal_approved", "appeal_rejected", "maintenance_enabled", "maintenance_disabled", "maintenance_updated",
 ] as const;
 
 export const accountStates = ["active", "under_review", "suspended", "banned", "deleted"] as const;

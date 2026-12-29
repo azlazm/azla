@@ -1,6 +1,5 @@
 "use server";
 
-import { hmsRooms } from "@/lib/video/hms";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -126,8 +125,6 @@ export async function moderate(meeting: string, user: string | null, action: Mod
   ]);
   const targets = live.data?.status === "live" ? moderationTargets((people.data ?? []) as Person[], actor, user) : null;
   if (!targets) return "auth.failed";
-  // 100ms has no server-side mute in this integration; say so instead of pretending.
-  if ((await hmsRooms(meeting))?.length) return "video.noRemoteMute";
   const count = await muteSource(meeting, targets, action === "mute" ? "microphone" : "camera");
   return count === null ? "auth.failed" : count === 0 ? "manage.nothingToStop" : null;
 }
