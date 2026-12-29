@@ -24,5 +24,5 @@ union all select '0021 meeting time limit', to_regprocedure('public.check_time_l
 union all select '0022 limit for large meetings', to_regprocedure('private.note_crowd()') is not null
 union all select '0023 five-person threshold', coalesce((select prosrc like '%> 5 then%' from pg_proc where oid = to_regprocedure('private.note_crowd()')), false)
 union all select '0024 maintenance mode', to_regprocedure('public.maintenance_status()') is not null
-union all select '0026 100ms backup video', to_regprocedure('public.hms_choose(uuid,boolean)') is not null
+union all select '0028 100ms removed', to_regclass('public.hms_settings') is null and to_regprocedure('public.hms_choose(uuid,boolean)') is null
 union all select '0027 maintenance notice', to_regprocedure('private.maintenance_notice()') is not null;
