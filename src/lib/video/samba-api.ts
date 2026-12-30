@@ -9,14 +9,16 @@ export function sambaConfig(env: Record<string, string | undefined>): SambaConfi
   return teamId && developerKey && subdomain ? { teamId, developerKey, subdomain } : null;
 }
 
+const headers = (config: SambaConfig) => ({
+  Authorization: `Basic ${Buffer.from(`${config.teamId}:${config.developerKey}`).toString("base64")}`,
+  "Content-Type": "application/json",
+  Accept: "application/json",
+});
+
 async function call(config: SambaConfig, path: string, body: object, send: typeof fetch): Promise<Record<string, unknown>> {
   const response = await send(`https://api.digitalsamba.com/api/v1${path}`, {
     method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${config.teamId}:${config.developerKey}`).toString("base64")}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
+    headers: headers(config),
     body: JSON.stringify(body),
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
@@ -35,6 +37,14 @@ const text = (value: unknown) => {
 export async function createSambaRoom(config: SambaConfig, meeting: string, capacity: number, send: typeof fetch = fetch) {
   const room = await call(config, "/rooms", { privacy: "private", external_id: meeting, max_participants: capacity }, send);
   return { id: text(room.id), url: text(room.room_url) };
+}
+
+/** Deleting a room removes everyone in it and makes its links useless. A room already gone is fine. */
+export async function deleteSambaRoom(config: SambaConfig, room: string, send: typeof fetch = fetch) {
+  const response = await send(`https://api.digitalsamba.com/api/v1/rooms/${encodeURIComponent(room)}`, {
+    method: "DELETE", headers: headers(config), cache: "no-store", signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok && response.status !== 404) throw new Error(`Digital Samba ${response.status}`);
 }
 
 /** A join link for one admitted person. The caller checks maintenance, admission and Premium first. */

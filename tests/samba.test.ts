@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSambaRoom, createSambaToken, sambaConfig } from "../src/lib/video/samba-api";
+import { createSambaRoom, createSambaToken, deleteSambaRoom, sambaConfig } from "../src/lib/video/samba-api";
 
 // Made-up values and a stand-in for fetch. No Digital Samba account is contacted.
 const config = { teamId: "team", developerKey: "test-key", subdomain: "demo" };
@@ -31,5 +31,12 @@ describe("Digital Samba client", () => {
   it("reports failures without the key", async () => {
     expect(await failure(createSambaRoom(config, "m1", 100, fake(401, {}).send))).toBe("Digital Samba 401");
     expect(await failure(createSambaRoom(config, "m1", 100, fake(200, {}).send))).toBe("Digital Samba: unexpected response");
+  });
+  it("deletes a room and accepts one that is already gone", async () => {
+    const { calls, send } = fake(204, null);
+    await deleteSambaRoom(config, "r1", send);
+    expect([calls[0].init.method, calls[0].url]).toEqual(["DELETE", "https://api.digitalsamba.com/api/v1/rooms/r1"]);
+    expect(await failure(deleteSambaRoom(config, "r1", fake(404, {}).send))).toBe("no error");
+    expect(await failure(deleteSambaRoom(config, "r1", fake(500, {}).send))).toBe("Digital Samba 500");
   });
 });

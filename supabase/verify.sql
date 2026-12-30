@@ -26,4 +26,5 @@ union all select '0023 five-person threshold', coalesce((select prosrc like '%> 
 union all select '0024 maintenance mode', to_regprocedure('public.maintenance_status()') is not null
 union all select '0028 100ms removed', to_regclass('public.hms_settings') is null and to_regprocedure('public.hms_choose(uuid,boolean)') is null
 union all select '0027 maintenance notice', to_regprocedure('private.maintenance_notice()') is not null
-union all select '0029 video failover', to_regprocedure('public.video_heartbeat(uuid)') is not null;
+union all select '0029 video failover', to_regprocedure('public.video_heartbeat(uuid)') is not null
+union all select '0030 video disconnect', to_regprocedure('public.video_rotate(uuid,text,text)') is not null;

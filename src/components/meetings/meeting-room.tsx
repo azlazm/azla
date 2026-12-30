@@ -346,7 +346,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
             <p role="status" className="absolute inset-x-0 top-3 z-10 text-center text-sm">{t("video.optimizing")}</p>
           )}
           {onBackup && !maintenance ? (
-            <BackupStage code={lobby.code} mic={mic && canSpeak} camera={camera && !viewer} />
+            <BackupStage key={backup.room} code={lobby.code} mic={mic && canSpeak} camera={camera && !viewer} />
           ) : state === ConnectionState.Disconnected && maintenance ? (
             <div className="grid h-full place-items-center p-4 text-center">
               <p role="alert" className="max-w-xs text-sm">{t(joined ? "maint.stopped" : "maint.blocked")}</p>

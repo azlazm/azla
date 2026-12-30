@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export type Backup = { connection: "primary" | "backup" | null; optimizing: boolean };
+export type Backup = { connection: "primary" | "backup" | null; optimizing: boolean; room?: number };
 
 export async function videoRequest(code: string, action: "state" | "token" | "joined") {
   try {

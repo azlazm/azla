@@ -3,6 +3,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { allowedSources, type MediaRules, type Role, type Source } from "@/lib/meetings/media";
 import { roomIsFull } from "@/lib/meetings/capacity";
 import type { Person } from "@/lib/meetings/types";
+import { closeBackup, dropBackupOutsiders, removeFromBackup } from "@/lib/video/samba";
 
 // Server only: never import this from a client component.
 function config() {
@@ -55,7 +56,7 @@ function samePermission(current: { canPublish?: boolean; canPublishSources?: Tra
 }
 
 /** Makes the live room match the database: removes outsiders and re-applies permissions. */
-export async function syncRoom(supabase: Db, meeting: string) {
+async function syncRoomLiveKit(supabase: Db, meeting: string) {
   const env = config();
   if (!env) return true;
   try {
@@ -82,7 +83,7 @@ export async function syncRoom(supabase: Db, meeting: string) {
   }
 }
 
-export async function closeRoom(meeting: string) {
+async function closeRoomLiveKit(meeting: string) {
   const env = config();
   if (!env) return true;
   try {
@@ -96,12 +97,12 @@ export async function closeRoom(meeting: string) {
 }
 
 /** Disconnects everyone from every video room. Meetings themselves are not ended. */
-export async function closeAllRooms() {
+async function closeAllRoomsLiveKit() {
   const env = config();
   if (!env) return true;
   try {
     const rooms = await env.service.listRooms();
-    const done = await Promise.all(rooms.map((room) => closeRoom(room.name)));
+    const done = await Promise.all(rooms.map((room) => closeRoomLiveKit(room.name)));
     return done.every(Boolean);
   } catch (error) {
     console.error("LiveKit list failed", error);
@@ -154,7 +155,7 @@ export async function connectedIds(meeting: string) {
 }
 
 /** Removes one person from every open room. */
-export async function disconnectUser(userId: string) {
+async function disconnectUserLiveKit(userId: string) {
   const env = config();
   if (!env) return true;
   try {
@@ -186,4 +187,24 @@ export async function reserveSeat(room: string, identity: string, host: string |
     console.error("LiveKit capacity check failed", error);
     return "unavailable" as const;
   }
+}
+
+export async function syncRoom(supabase: Db, meeting: string) {
+  const done = await Promise.all([syncRoomLiveKit(supabase, meeting), dropBackupOutsiders(meeting)]);
+  return done.every(Boolean);
+}
+
+export async function closeRoom(meeting: string) {
+  const done = await Promise.all([closeRoomLiveKit(meeting), closeBackup(meeting)]);
+  return done.every(Boolean);
+}
+
+export async function closeAllRooms() {
+  const done = await Promise.all([closeAllRoomsLiveKit(), closeBackup(null)]);
+  return done.every(Boolean);
+}
+
+export async function disconnectUser(userId: string) {
+  const done = await Promise.all([disconnectUserLiveKit(userId), removeFromBackup(userId)]);
+  return done.every(Boolean);
 }
