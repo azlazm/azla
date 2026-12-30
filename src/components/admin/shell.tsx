@@ -6,6 +6,8 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/en";
 import { LanguageSwitcher, ThemeSwitcher } from "@/components/preferences";
 import { Logo } from "@/components/site-header";
+import { NotificationBell } from "@/components/notifications/center";
+import { NotificationProvider } from "@/components/notifications/provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 type AdminPath = "dashboard" | "users" | "meetings" | "reports" | "appeals" | "announcements" | "premium" | "backgrounds" | "audit-logs" | "maintenance" | "video";
@@ -20,6 +22,7 @@ export function AdminShell({ current, children }: { current: AdminPath; children
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Logo />
         <div className="flex flex-wrap items-center gap-2">
+          <NotificationProvider><NotificationBell header /></NotificationProvider>
           <LanguageSwitcher /><ThemeSwitcher />
           <form action={adminSignOut}><Button type="submit" variant="outline">{t("account.signOut")}</Button></form>
         </div>

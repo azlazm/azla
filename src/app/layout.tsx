@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { AccountWatcher } from "@/components/account/watcher";
+import { MaintenanceBadge } from "@/components/maintenance-badge";
 import { Pwa } from "@/components/pwa/register";
 import { I18nProvider } from "@/lib/i18n/provider";
 import "./globals.css";
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={geist.variable} suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <I18nProvider>{children}<AccountWatcher /><Pwa /></I18nProvider>
+          <I18nProvider><MaintenanceBadge />{children}<AccountWatcher /><Pwa /></I18nProvider>
         </ThemeProvider>
       </body>
     </html>

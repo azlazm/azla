@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell } from "lucide-react";
+import { Bell, Wrench } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
 import { describeNotification, safeLink, type Notification } from "@/lib/notifications/describe";
 import { LocalTime } from "@/components/meetings/common";
@@ -21,7 +21,8 @@ function Item({ n, onOpen }: { n: Notification; onOpen?: () => void }) {
     <li className={cn("flex items-start gap-2 p-3", !n.read_at && "bg-muted")}>
       <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read_at ? "bg-transparent" : "bg-blue-500")} />
       <button type="button" className="min-w-0 flex-1 text-start" onClick={() => { markRead(n.id); if (link) { onOpen?.(); router.push(link); } }}>
-        <span className={cn("block break-words text-sm", !n.read_at && "font-semibold")}>{title}{!n.read_at && <span className="sr-only"> ({t("notify.unread")})</span>}</span>
+        <span className={cn("block break-words text-sm", !n.read_at && "font-semibold")}>
+          {n.kind === "maintenance" && <Wrench aria-hidden className="me-1.5 inline size-4 align-text-bottom text-warning" />}{title}{!n.read_at && <span className="sr-only"> ({t("notify.unread")})</span>}</span>
         {body && <span className="block whitespace-pre-line break-words text-sm text-muted-foreground">{body}</span>}
         <span className="block text-xs text-muted-foreground"><LocalTime value={n.created_at} /></span>
       </button>
@@ -39,7 +40,8 @@ function List({ items, onOpen }: { items: Notification[]; onOpen?: () => void })
   return <ul className="divide-y divide-border">{items.map((n) => <Item key={n.id} n={n} onOpen={onOpen} />)}</ul>;
 }
 
-export function NotificationBell() {
+/** `header` is for a bell at the far end of a top bar, so the list opens inwards. */
+export function NotificationBell({ header = false }: { header?: boolean }) {
   const { t } = useI18n();
   const { items, unread, markAll } = useNotifications();
   const [open, setOpen] = useState(false);
@@ -60,7 +62,9 @@ export function NotificationBell() {
         {unread > 0 && <span aria-hidden className="absolute end-0 top-0 min-w-5 rounded-full bg-red-600 px-1 text-xs font-bold text-white">{unread > 99 ? "99+" : unread}</span>}
       </button>
       {open && (
-        <div className="absolute end-0 top-12 z-30 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-background shadow-xl md:end-auto md:start-0">
+        <div className={cn("z-30 overflow-hidden rounded-2xl border border-border bg-background shadow-xl",
+          header ? "fixed inset-x-4 top-20 md:absolute md:inset-x-auto md:end-0 md:top-12 md:w-[22rem]"
+            : "absolute end-0 top-12 w-[min(22rem,calc(100vw-2rem))] md:end-auto md:start-0")}>
           <div className="flex items-center justify-between gap-2 border-b border-border p-3">
             <h2 className="font-semibold">{t("notify.title")}</h2>
             {unread > 0 && <button type="button" className="text-xs underline underline-offset-4" onClick={markAll}>{t("notify.markAll")}</button>}
