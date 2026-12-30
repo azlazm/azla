@@ -5,13 +5,16 @@ import { AccountWatcher } from "@/components/account/watcher";
 import { MaintenanceBadge } from "@/components/maintenance-badge";
 import { Pwa } from "@/components/pwa/register";
 import { I18nProvider } from "@/lib/i18n/provider";
+import { DESCRIPTION, NAME, SITE, TITLE } from "@/lib/seo";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
 export const metadata: Metadata = {
-  title: "AZLA — Video Conferencing",
-  description: "Video meetings in your browser.",
+  metadataBase: new URL(SITE),
+  title: { default: TITLE, template: "%s — AZLA" },
+  description: DESCRIPTION,
+  applicationName: NAME,
   appleWebApp: { capable: true, title: "AZLA", statusBarStyle: "default" },
 };
 
