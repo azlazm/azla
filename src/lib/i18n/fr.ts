@@ -778,6 +778,7 @@ export const fr: Record<MessageKey, string> = {
   "pwa.steps.ios": "Dans Safari, touchez Partager puis « Sur l’écran d’accueil ».",
   "pwa.steps.android": "Dans Chrome, ouvrez le menu ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Absent ? AZLA est peut-être déjà installé.",
   "pwa.steps.desktop": "Dans Chrome ou Edge, utilisez l’icône d’installation de la barre d’adresse ou le menu. Absente ? AZLA est peut-être déjà installé.",
+  "pwa.steps.mac": "Dans Safari (macOS Sonoma 14 ou version ultérieure), choisissez Fichier, puis « Ajouter au Dock ».",
   "pwa.steps.other": "Ce navigateur ne permet peut-être pas l’installation. Ouvrez AZLA dans Chrome ou Edge, ou continuez ici.",
   "dash.codeOrLink": "Code ou lien d’invitation",
   "dash.emptyBody": "Démarrez ou planifiez une réunion. Elle s’affichera ici.",

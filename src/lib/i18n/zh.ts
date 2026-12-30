@@ -778,6 +778,7 @@ export const zh: Record<MessageKey, string> = {
   "pwa.steps.ios": "在 Safari 中点按“分享”，再选“添加到主屏幕”。",
   "pwa.steps.android": "在 Chrome 中打开 ⋮ 菜单，选择“安装应用”或“添加到主屏幕”。若没有该项，可能已安装。",
   "pwa.steps.desktop": "在 Chrome 或 Edge 中点击地址栏右侧的安装图标，或使用浏览器菜单。若没有，可能已安装。",
+  "pwa.steps.mac": "在 Safari（macOS Sonoma 14 或更新版本）中，选择“文件”，然后选择“添加到程序坞”。",
   "pwa.steps.other": "此浏览器可能不支持安装。请用 Chrome 或 Edge 打开，或继续在此使用。",
   "dash.codeOrLink": "会议号或邀请链接",
   "dash.emptyBody": "立即发起或预约会议，它会显示在这里。",

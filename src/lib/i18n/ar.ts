@@ -778,6 +778,7 @@ export const ar: Record<MessageKey, string> = {
   "pwa.steps.ios": "في Safari اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».",
   "pwa.steps.android": "في Chrome افتح القائمة ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إن لم يظهر فقد يكون AZLA مثبتًا.",
   "pwa.steps.desktop": "في Chrome أو Edge استخدم أيقونة التثبيت في شريط العنوان أو قائمة المتصفح. إن لم تظهر فقد يكون AZLA مثبتًا.",
+  "pwa.steps.mac": "في Safari (macOS Sonoma 14 أو أحدث)، اختر «ملف» ثم «إضافة إلى Dock».",
   "pwa.steps.other": "قد لا يدعم هذا المتصفح التثبيت. افتح AZLA في Chrome أو Edge أو واصل استخدامه هنا.",
   "dash.codeOrLink": "رمز الاجتماع أو رابط الدعوة",
   "dash.emptyBody": "ابدأ اجتماعًا الآن أو جدوله وسيظهر هنا.",

@@ -749,6 +749,7 @@ export const en = {
   "pwa.steps.ios": "In Safari, tap Share, then “Add to Home Screen”.",
   "pwa.steps.android": "In Chrome, open the ⋮ menu, then choose “Install app” or “Add to Home screen”. If it is missing, AZLA may already be installed.",
   "pwa.steps.desktop": "In Chrome or Edge, use the install icon at the right of the address bar, or the browser menu. If it is missing, AZLA may already be installed.",
+  "pwa.steps.mac": "In Safari (macOS Sonoma 14 or newer), choose File, then “Add to Dock”.",
   "pwa.steps.other": "This browser may not support installing. Open AZLA in Chrome or Edge, or keep using it here.",
   "dash.codeOrLink": "Meeting code or invitation link",
   "dash.emptyBody": "Start a meeting now or schedule one. It will appear here.",

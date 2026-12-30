@@ -778,6 +778,7 @@ export const pt: Record<MessageKey, string> = {
   "pwa.steps.ios": "No Safari, toque em Compartilhar e depois “Adicionar à Tela de Início”.",
   "pwa.steps.android": "No Chrome, abra o menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”. Se não aparecer, talvez já esteja instalado.",
   "pwa.steps.desktop": "No Chrome ou Edge, use o ícone de instalar na barra de endereço ou o menu. Se não aparecer, talvez já esteja instalado.",
+  "pwa.steps.mac": "No Safari (macOS Sonoma 14 ou mais recente), escolha Arquivo e depois “Adicionar ao Dock”.",
   "pwa.steps.other": "Este navegador pode não permitir instalação. Abra no Chrome ou Edge, ou continue aqui.",
   "dash.codeOrLink": "Código ou link de convite",
   "dash.emptyBody": "Inicie ou agende uma reunião. Ela aparecerá aqui.",

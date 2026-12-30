@@ -751,6 +751,7 @@ export const id: Record<MessageKey, string> = {
   "pwa.steps.ios": "Di Safari, ketuk Bagikan, lalu “Tambah ke Layar Utama”.",
   "pwa.steps.android": "Di Chrome, buka menu ⋮, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”. Jika tidak ada, mungkin AZLA sudah terpasang.",
   "pwa.steps.desktop": "Di Chrome atau Edge, klik ikon pasang di kanan bilah alamat, atau lewat menu browser. Jika tidak ada, mungkin AZLA sudah terpasang.",
+  "pwa.steps.mac": "Di Safari (macOS Sonoma 14 atau lebih baru), pilih menu File, lalu “Add to Dock”.",
   "pwa.steps.other": "Browser ini mungkin tidak mendukung pemasangan. Buka AZLA di Chrome atau Edge, atau tetap pakai di sini.",
   "dash.codeOrLink": "Kode rapat atau tautan undangan",
   "dash.emptyBody": "Mulai rapat sekarang atau jadwalkan. Rapat akan tampil di sini.",

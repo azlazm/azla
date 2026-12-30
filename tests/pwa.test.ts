@@ -29,6 +29,9 @@ describe("installable app", () => {
     expect(installGuide("Mozilla/5.0 (Linux; Android 15) Chrome/140")).toBe("android");
     expect(installGuide("Mozilla/5.0 (Windows NT 10.0) Chrome/140")).toBe("desktop");
     expect(installGuide("Mozilla/5.0 (X11; Linux) Firefox/140")).toBe("other");
+    expect(installGuide("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.0 Safari/605.1.15")).toBe("mac");
+    expect(installGuide("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/140 Safari/537.36")).toBe("desktop");
+    expect(installGuide("Mozilla/5.0 (Macintosh; rv:140.0) Gecko/20100101 Firefox/140.0")).toBe("other");
   });
   it("publishes asset links only for a complete, valid configuration", () => {
     const print = Array(32).fill("ab").join(":");

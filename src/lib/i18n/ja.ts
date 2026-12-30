@@ -778,6 +778,7 @@ export const ja: Record<MessageKey, string> = {
   "pwa.steps.ios": "Safari で共有をタップし、「ホーム画面に追加」を選びます。",
   "pwa.steps.android": "Chrome の ⋮ メニューから「アプリをインストール」か「ホーム画面に追加」を選びます。表示されない場合はインストール済みの可能性があります。",
   "pwa.steps.desktop": "Chrome または Edge のアドレスバー右のインストールアイコンか、メニューを使います。表示されない場合はインストール済みの可能性があります。",
+  "pwa.steps.mac": "Safari（macOS Sonoma 14以降）で「ファイル」から「Dockに追加」を選びます。",
   "pwa.steps.other": "このブラウザーはインストールに未対応の可能性があります。Chrome か Edge で開くか、このままご利用ください。",
   "dash.codeOrLink": "会議コードまたは招待リンク",
   "dash.emptyBody": "開始または予約すると、ここに表示されます。",
