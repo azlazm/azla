@@ -10,7 +10,7 @@ import {
 import "@livekit/components-styles";
 import { ConnectionState, Room, RoomEvent, ScreenSharePresets, VideoPresets } from "livekit-client";
 import {
-  ChartColumn, Ellipsis, Hand as HandIcon, Info, LayoutGrid, Lock, Maximize, MessageSquare, Mic, MicOff, MonitorUp, PenLine,
+  ChartColumn, Ellipsis, Hand as HandIcon, Info, LayoutGrid, Lock, Maximize, MessageSquare, Mic, MicOff, MonitorUp, PenLine, Captions,
   PhoneOff, ImageIcon, ShieldCheck, Smile, Users, Video, VideoOff, X,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand";
@@ -46,6 +46,7 @@ import { TimeLeft } from "./time-left";
 import { BackupStage } from "./backup-stage";
 import { useBackup } from "@/lib/video/use-backup";
 import { ToolButton } from "./toolbar";
+import { CaptionBar, CaptionRequest, useCaptionFeed, useCaptions } from "./captions";
 
 type Props = {
   lobby: Lobby; people: Person[]; settings: RoomSettings; userId: string; link: string; presenters: string[];
@@ -215,6 +216,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     // Someone who was just admitted may not be in this page's list yet.
     ?? (room.remoteParticipants.has(identity) ? "participant" as const : undefined);
 
+  const feed = useCaptionFeed();
   const publish = useSignals(room, lobby.id, roleOf, (signal: Signal, sender: string, reply) => {
     if (signal.type === "raise_hand") {
       show(sender, true);
@@ -224,13 +226,19 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     else if (signal.type === "ack") {
       const start = sent.current.get(signal.ref);
       if (start !== undefined) record("remote", performance.now() - start);
-    } else if (signal.type === "chat") setChatPing((n) => n + 1);
+    } else if (signal.type === "caption" || signal.type === "captions_wanted") feed.receive(signal, sender);
+    else if (signal.type === "chat") setChatPing((n) => n + 1);
     else if (signal.type === "reaction") float(signal.emoji, admitted.find((p) => p.user_id === sender)?.display_name ?? "", signal.id);
     else if (signal.type === "refresh" && Date.now() - lastRefresh.current > 500) {
       lastRefresh.current = Date.now();
       router.refresh();
     }
   });
+
+  // Captions travel over the primary connection only.
+  const captionsAvailable = connected && !onBackup;
+  const captions = useCaptions({ room, feed, publish, userId, available: captionsAvailable, micOn: isMicrophoneEnabled });
+  const nameOf = (user: string) => admitted.find((p) => p.user_id === user)?.display_name ?? t("cc.someone");
 
   const sendReaction = useReactions(lobby.id, userId, connected || onBackup, (emoji, user, key) =>
     float(emoji, admitted.find((p) => p.user_id === user)?.display_name ?? "", key));
@@ -480,6 +488,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
                 <div className="grid grid-cols-2 gap-2 lg:hidden">
                   <Button type="button" variant="outline" onClick={() => toggle("people")}>{t("room.people")} ({admitted.length})</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("reactions")}>{t("room.reactions")}</Button>
+                  <Button type="button" variant="outline" disabled={!captionsAvailable} aria-pressed={feed.show} onClick={() => { feed.setShow(!feed.show); setPanel(null); }}>{t("cc.title")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("board")}>{t("room.board")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("polls")}>{t("room.polls")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("info")}>{t("room.info")}</Button>
@@ -526,6 +535,11 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
         </aside>
       </div>
 
+      {captionsAvailable && <CaptionRequest captions={captions} name={nameOf(feed.readers[0])} open={feed.show} />}
+      {feed.show && (captionsAvailable
+        ? <CaptionBar captions={captions} lines={feed.lines} nameOf={nameOf} micOn={isMicrophoneEnabled} onClose={() => feed.setShow(false)} />
+        : <p role="status" className="shrink-0 border-t border-border px-3 py-2 text-center text-sm text-muted-foreground">{t("cc.notNow")}</p>)}
+
       {(error || notice) && <p role="alert" className={`shrink-0 px-3 py-1 text-center text-sm ${error ? "text-red-500" : ""}`}>{t((error ?? notice)!)}</p>}
 
       <nav aria-label={t("room.controls")} className="flex shrink-0 items-center justify-center gap-2 border-t border-border px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:gap-3">
@@ -539,6 +553,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
         <ToolButton label={t(raised ? "chat.lowerHand" : "chat.raiseHand")} icon={<HandIcon className={icon} />} active={raised} onClick={() => void changeHand(userId, !raised)} />
         <ToolButton wide label={t("room.reactions")} icon={<Smile className={icon} />} active={panel === "reactions"} onClick={() => toggle("reactions")} />
         <ToolButton label={t("room.chat")} icon={<MessageSquare className={icon} />} active={panel === "chat"} badge={unread} onClick={() => toggle("chat")} />
+        <ToolButton wide label={t("cc.title")} icon={<Captions className={icon} />} active={feed.show} disabled={!captionsAvailable} onClick={() => feed.setShow(!feed.show)} />
         <ToolButton wide label={t("room.people")} icon={<Users className={icon} />} active={panel === "people"} badge={moderator ? waiting.length + hands.length : 0} onClick={() => toggle("people")} />
         <ToolButton wide label={t("room.background")} icon={<ImageIcon className={icon} />} active={panel === "background"} disabled={viewer || onBackup} onClick={() => toggle("background")} />
         <ToolButton wide label={t("room.board")} icon={<PenLine className={icon} />} active={panel === "board"} onClick={() => toggle("board")} />

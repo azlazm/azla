@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Role } from "./media";
 
 /** Small real-time messages sent through LiveKit. The database stays the source of truth. */
-export const topics = { hand: "azla.raise_hand.v1", room: "azla.room.v1" } as const;
+export const topics = { hand: "azla.raise_hand.v1", room: "azla.room.v1", caption: "azla.caption.v1" } as const;
 export const liveReactions = ["👍", "❤️", "😂", "👏", "🎉", "😮", "😢", "🔥", "🙌", "❤️‍🔥"] as const;
 
 const base = { v: z.literal(1), id: z.string().min(1).max(64), room: z.uuid(), seq: z.number().int().nonnegative() };
@@ -14,6 +14,9 @@ export const signalSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("chat") }),
   z.object({ ...base, type: z.literal("refresh") }),
   z.object({ ...base, type: z.literal("reaction"), emoji: z.enum(liveReactions) }),
+  // Someone switched captions on or off, so speakers know whether anyone is reading.
+  z.object({ ...base, type: z.literal("captions_wanted"), on: z.boolean() }),
+  z.object({ ...base, type: z.literal("caption"), text: z.string().min(1).max(240), final: z.boolean() }),
 ]);
 export type Signal = z.infer<typeof signalSchema>;
 type Body<T> = T extends unknown ? Omit<T, "v" | "id" | "room" | "seq"> : never;

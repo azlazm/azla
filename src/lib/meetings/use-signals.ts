@@ -12,14 +12,17 @@ export function useSignals(room: Room, meeting: string, roleOf: (identity: strin
   const seq = useRef(0);
   useEffect(() => { handler.current = onSignal; roles.current = roleOf; });
 
-  /** Returns the message id. Reactions may be lost under bad networks; everything else is reliable. */
+  /** Returns the message id. Reactions and unfinished captions may be lost; everything else is reliable. */
   const publish = useCallback((body: SignalBody, to?: string[]) => {
     const id = crypto.randomUUID();
     if (room.state !== ConnectionState.Connected) return id;
     seq.current = Math.max(seq.current + 1, Date.now());
     const data = new TextEncoder().encode(JSON.stringify({ ...body, v: 1, id, room: meeting, seq: seq.current }));
-    const topic = body.type.endsWith("hand") || body.type === "clear_hands" || body.type === "ack" ? topics.hand : topics.room;
-    room.localParticipant.publishData(data, { reliable: body.type !== "reaction", topic, destinationIdentities: to })
+    const topic = body.type.endsWith("hand") || body.type === "clear_hands" || body.type === "ack" ? topics.hand
+      : body.type === "caption" || body.type === "captions_wanted" ? topics.caption : topics.room;
+    // Half-finished captions and reactions are replaced by the next one, so losing one does not matter.
+    const reliable = body.type !== "reaction" && !(body.type === "caption" && !body.final);
+    room.localParticipant.publishData(data, { reliable, topic, destinationIdentities: to })
       .catch((error: unknown) => console.warn("signal not sent", error));
     return id;
   }, [room, meeting]);

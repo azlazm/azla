@@ -89,3 +89,15 @@ set role service_role;
 select pg_temp.check(public.video_room(:'m') is null, 'and no backup token can be issued');
 select pg_temp.check(public.video_claim(:'m') is null, 'and no migration can start');
 reset role;
+
+-- 0032: the confirmed figure and AZLA's own count are reported separately, and the limit is untouched.
+reset role;
+select pg_temp.admin('c');
+set role authenticated;
+select public.admin_set_video(false, 5000, 100, 10000, 465, null);
+select pg_temp.check((public.admin_video_status()->>'livekitConfirmed')::int = 465
+  and (public.admin_video_status()->>'livekitCounted')::int = 0
+  and (public.admin_video_status()->>'livekitUsed')::int = 465
+  and (public.admin_video_status()->>'livekitLimit')::int = 5000, 'confirmed usage is shown separately');
+select pg_temp.login('a');
+select pg_temp.denied('select public.admin_video_status()', 'only administrators read usage');

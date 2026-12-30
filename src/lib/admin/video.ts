@@ -12,9 +12,11 @@ const used = z.union([z.literal(""), z.coerce.number().int().min(0).max(10000000
 export async function saveVideo(_: FormState, form: FormData): Promise<FormState> {
   const input = z.object({
     enabled: z.literal("on").optional(), livekitLimit: minutes, reserve: z.coerce.number().int().min(0).max(100000000),
-    backupLimit: minutes, livekitUsed: used, backupUsed: used,
+    backupLimit: minutes, livekitUsed: used, backupUsed: used, monthConfirmed: z.literal("on").optional(),
   }).safeParse(Object.fromEntries(form));
   if (!input.success) return { message: "auth.invalid" };
+  // A LiveKit figure counts only once the administrator has checked that it covers this month.
+  if (input.data.livekitUsed !== "" && !input.data.monthConfirmed) return { message: "usage.mustConfirm" };
   // Checked here, and again by the database function.
   const { supabase } = await requireAdmin();
   const { ip, request } = await origin();

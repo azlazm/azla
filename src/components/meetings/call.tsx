@@ -5,6 +5,7 @@ import { ParticipantTile, isTrackReference, useSpeakingParticipants, useTracks }
 import { Track } from "livekit-client";
 import { useI18n } from "@/lib/i18n/provider";
 import { handRank, type Hand } from "@/lib/meetings/hands";
+import { ScreenZoom } from "./screen-zoom";
 
 export type Floating = { key: string; emoji: string; name: string; left: number };
 type Props = { webinar: boolean; speakerView: boolean; hands: Hand[]; floating: Floating[] };
@@ -53,10 +54,14 @@ export function Stage({ webinar, speakerView, hands, floating }: Props) {
         {tracks.map((track) => {
           const rank = track.source === Track.Source.Camera ? handRank(hands, track.participant.identity) : -1;
           const focused = track === focus;
+          const shared = track.source === Track.Source.ScreenShare;
+          // Beside a shared screen, your own video stays first so it is never scrolled out of sight.
+          const own = focus?.source === Track.Source.ScreenShare && track.participant.isLocal && track.source === Track.Source.Camera;
+          const tile = <ParticipantTile trackRef={track} onParticipantClick={shared && focused ? undefined : () => setPinned(focused && chosen ? null : id(track))} />;
           return (
-            <div key={id(track)} data-focused={focused ? "" : undefined} style={{ order: focused ? -1 : rank >= 0 ? rank : 1000 }}
+            <div key={id(track)} data-focused={focused ? "" : undefined} style={{ order: focused ? -2 : own ? -1 : rank >= 0 ? rank : 1000 }}
               className={rank >= 0 ? "rounded-xl outline outline-4 -outline-offset-4 outline-amber-400" : undefined}>
-              <ParticipantTile trackRef={track} onParticipantClick={() => setPinned(focused && chosen ? null : id(track))} />
+              {shared ? <ScreenZoom controls={focused}>{tile}</ScreenZoom> : tile}
               {rank >= 0 && (
                 <span role="img" aria-label={t("chat.handRaised")} className="az-hand pointer-events-none absolute start-2 top-2 z-10 flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-3xl font-bold text-black shadow-lg">
                   ✋<span className="text-base">{rank + 1}</span>
