@@ -9,25 +9,27 @@ import { Logo } from "@/components/site-header";
 import { NotificationBell } from "@/components/notifications/center";
 import { NotificationProvider } from "@/components/notifications/provider";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { AdminTabs } from "./tabs";
 
 type AdminPath = "dashboard" | "users" | "meetings" | "reports" | "appeals" | "announcements" | "premium" | "backgrounds" | "audit-logs" | "maintenance" | "video";
 
 export function AdminShell({ current, children }: { current: AdminPath; children: React.ReactNode }) {
   const { t } = useI18n();
   const link = (path: AdminPath, label: MessageKey) => (
-    <Link href={`/admin/${path}`} aria-current={current === path ? "page" : undefined} className={buttonVariants({ variant: current === path ? "default" : "ghost" })}>{t(label)}</Link>
+    <Link href={`/admin/${path}`} aria-current={current === path ? "page" : undefined} className={cn(buttonVariants({ variant: current === path ? "default" : "ghost" }), "h-auto shrink-0 whitespace-nowrap px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm lg:px-3")}>{t(label)}</Link>
   );
   return (
-    <main className="mx-auto grid max-w-6xl gap-8 p-6">
+    <main className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 p-4 sm:gap-8 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Logo />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 ms-auto">
           <NotificationProvider><NotificationBell header /></NotificationProvider>
           <LanguageSwitcher /><ThemeSwitcher />
           <form action={adminSignOut}><Button type="submit" variant="outline">{t("account.signOut")}</Button></form>
         </div>
       </header>
-      <nav className="flex flex-wrap items-center gap-2">
+      <AdminTabs current={current}>
         {link("dashboard", "admin.dashboard")}
         {link("users", "admin.users")}
         {link("meetings", "admin.meetings")}
@@ -39,7 +41,7 @@ export function AdminShell({ current, children }: { current: AdminPath; children
         {link("audit-logs", "admin.audit")}
         {link("maintenance", "maint.nav")}
         {link("video", "video.nav")}
-      </nav>
+      </AdminTabs>
       {children}
     </main>
   );
