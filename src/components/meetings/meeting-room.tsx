@@ -42,6 +42,8 @@ import { ReportForm } from "./report-form";
 import { CopyButton, meetingTitle } from "./common";
 import { HandQueue, HandToasts, useHandAlerts } from "./hands";
 import { TimeLeft } from "./time-left";
+import { BackupStage } from "./backup-stage";
+import { useBackup } from "@/lib/video/use-backup";
 import { ToolButton } from "./toolbar";
 
 type Props = {
@@ -122,6 +124,20 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
   // Whether this page ever reached the video room, to word the maintenance notice correctly.
   const [joined, setJoined] = useState(false);
   if (connected && !joined) setJoined(true);
+  // Backup video: the server decides, and every page of the meeting follows.
+  const backup = useBackup(lobby.code, lobby.id, connected, joined);
+  const { onBackup, connection } = backup;
+  useEffect(() => {
+    if (onBackup && room.state !== ConnectionState.Disconnected) void room.disconnect();
+  }, [onBackup, room, state]);
+  // While on the backup there are no LiveKit messages to announce changes.
+  useEffect(() => {
+    if (!onBackup) return;
+    const id = setInterval(() => router.refresh(), 15000);
+    return () => clearInterval(id);
+  }, [onBackup, router]);
+  // The meeting ended, the person was removed, or maintenance started.
+  useEffect(() => { if (connection === null) router.refresh(); }, [connection, router]);
   // Learn the reason for a sudden disconnect without waiting for the next refresh.
   useEffect(() => {
     const look = () => router.refresh();
@@ -145,6 +161,8 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     setJoining(true);
     setError(null);
     try {
+      // A late arrival goes straight to whichever connection the meeting uses.
+      if ((await backup.check())?.connection === "backup") return setJoined(true);
       const response = await fetch("/api/livekit/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: lobby.code }) });
       const data = await response.json();
       if (data.error === "maintenance") return setError("maint.blocked");
@@ -158,6 +176,18 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
       setJoining(false);
     }
   }
+
+  // The backup could not be reached by anyone: return to the primary connection.
+  const reconnect = useRef(connect);
+  useEffect(() => { reconnect.current = connect; });
+  const wasOnBackup = useRef(false);
+  useEffect(() => {
+    const back = wasOnBackup.current && connection === "primary";
+    wasOnBackup.current = onBackup;
+    if (!back) return;
+    const id = setTimeout(() => void reconnect.current(), 0);
+    return () => clearTimeout(id);
+  }, [onBackup, connection]);
 
   const share = () => media("share", () => room.localParticipant.setScreenShareEnabled(!isScreenShareEnabled,
     // Slides and text need full resolution more than smooth motion, so send one sharp 1080p layer.
@@ -301,8 +331,8 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
           <ShieldCheck className="size-4" />{optimistic.locked && <Lock className="size-4" />}<span className="hidden lg:inline">{t("room.encrypted")}</span>
         </span>
         <span className="flex items-center gap-1 text-xs" role="status">
-          <span className={`size-2 rounded-full ${connected ? "bg-green-500" : state === ConnectionState.Disconnected ? "bg-muted-foreground" : "bg-amber-400"}`} />
-          <span className="hidden sm:inline">{t(connected ? "room.connected" : state === ConnectionState.Disconnected ? "room.noVideo" : "room.reconnecting")}</span>
+          <span className={`size-2 rounded-full ${connected || onBackup ? "bg-green-500" : state === ConnectionState.Disconnected ? "bg-muted-foreground" : "bg-amber-400"}`} />
+          <span className="hidden sm:inline">{t(connected || onBackup ? "room.connected" : state === ConnectionState.Disconnected ? "room.noVideo" : "room.reconnecting")}</span>
         </span>
         <span className="flex items-center gap-1 text-xs"><Users className="size-4" />{connected ? `${videoCount}/` : ""}{admitted.length}</span>
         <button type="button" className="grid size-10 place-items-center rounded-full hover:bg-muted" aria-label={t("call.fullscreen")} title={t("call.fullscreen")}
@@ -312,7 +342,12 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div data-lk-theme="default" className="relative min-h-0 min-w-0 flex-1 bg-black text-white">
-          {state === ConnectionState.Disconnected && maintenance ? (
+          {backup.optimizing && !onBackup && (
+            <p role="status" className="absolute inset-x-0 top-3 z-10 text-center text-sm">{t("video.optimizing")}</p>
+          )}
+          {onBackup && !maintenance ? (
+            <BackupStage code={lobby.code} mic={mic && canSpeak} camera={camera && !viewer} />
+          ) : state === ConnectionState.Disconnected && maintenance ? (
             <div className="grid h-full place-items-center p-4 text-center">
               <p role="alert" className="max-w-xs text-sm">{t(joined ? "maint.stopped" : "maint.blocked")}</p>
             </div>
@@ -432,10 +467,10 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
                   <Button type="button" variant="outline" onClick={() => toggle("board")}>{t("room.board")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("polls")}>{t("room.polls")}</Button>
                   <Button type="button" variant="outline" onClick={() => toggle("info")}>{t("room.info")}</Button>
-                  {canCapture && <Button type="button" variant="outline" disabled={!connected || !canShare} onClick={share}>{t("call.share")}</Button>}
+                  {canCapture && !onBackup && <Button type="button" variant="outline" disabled={!connected || !canShare} onClick={share}>{t("call.share")}</Button>}
                 </div>
-                <Button type="button" variant="outline" disabled={viewer} onClick={() => toggle("background")}>{t("room.background")}</Button>
-                <Button type="button" variant="outline" aria-pressed={speakerView} onClick={() => setSpeakerView(!speakerView)}>{t(speakerView ? "call.gallery" : "call.speakerView")}</Button>
+                <Button type="button" variant="outline" disabled={viewer || onBackup} onClick={() => toggle("background")}>{t("room.background")}</Button>
+                <Button type="button" variant="outline" disabled={onBackup} aria-pressed={speakerView} onClick={() => setSpeakerView(!speakerView)}>{t(speakerView ? "call.gallery" : "call.speakerView")}</Button>
                 {connected && <>
                   <Device kind="audioinput" label={t("call.chooseMic")} />
                   <Device kind="videoinput" label={t("call.chooseCamera")} />
@@ -478,20 +513,22 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
       {(error || notice) && <p role="alert" className={`shrink-0 px-3 py-1 text-center text-sm ${error ? "text-red-500" : ""}`}>{t((error ?? notice)!)}</p>}
 
       <nav aria-label={t("room.controls")} className="flex shrink-0 items-center justify-center gap-2 border-t border-border px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:gap-3">
+        {!onBackup && <>
         <ToolButton label={t("call.mic")} icon={isMicrophoneEnabled ? <Mic className={icon} /> : <MicOff className={icon} />} off={!isMicrophoneEnabled} busy={busy === "mic"} disabled={!connected || !canSpeak}
           onClick={() => media("mic", () => room.localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled))} />
         <ToolButton label={t("call.camera")} icon={isCameraEnabled ? <Video className={icon} /> : <VideoOff className={icon} />} off={!isCameraEnabled} busy={busy === "camera"} disabled={!connected || viewer}
           onClick={() => media("camera", () => room.localParticipant.setCameraEnabled(!isCameraEnabled, cameraOptions()))} />
         {canCapture && <ToolButton wide label={t("call.share")} icon={<MonitorUp className={icon} />} active={isScreenShareEnabled} busy={busy === "share"} disabled={!connected || !canShare} onClick={share} />}
+        </>}
         <ToolButton label={t(raised ? "chat.lowerHand" : "chat.raiseHand")} icon={<HandIcon className={icon} />} active={raised} onClick={() => void changeHand(userId, !raised)} />
         <ToolButton wide label={t("room.reactions")} icon={<Smile className={icon} />} active={panel === "reactions"} onClick={() => toggle("reactions")} />
         <ToolButton label={t("room.chat")} icon={<MessageSquare className={icon} />} active={panel === "chat"} badge={unread} onClick={() => toggle("chat")} />
         <ToolButton wide label={t("room.people")} icon={<Users className={icon} />} active={panel === "people"} badge={moderator ? waiting.length + hands.length : 0} onClick={() => toggle("people")} />
-        <ToolButton wide label={t("room.background")} icon={<ImageIcon className={icon} />} active={panel === "background"} disabled={viewer} onClick={() => toggle("background")} />
+        <ToolButton wide label={t("room.background")} icon={<ImageIcon className={icon} />} active={panel === "background"} disabled={viewer || onBackup} onClick={() => toggle("background")} />
         <ToolButton wide label={t("room.board")} icon={<PenLine className={icon} />} active={panel === "board"} onClick={() => toggle("board")} />
         <ToolButton wide label={t("room.polls")} icon={<ChartColumn className={icon} />} active={panel === "polls"} onClick={() => toggle("polls")} />
         <ToolButton wide label={t("room.info")} icon={<Info className={icon} />} active={panel === "info"} onClick={() => toggle("info")} />
-        <ToolButton wide label={t(speakerView ? "call.gallery" : "call.speakerView")} icon={<LayoutGrid className={icon} />} active={speakerView} onClick={() => setSpeakerView(!speakerView)} />
+        <ToolButton wide label={t(speakerView ? "call.gallery" : "call.speakerView")} icon={<LayoutGrid className={icon} />} active={speakerView} disabled={onBackup} onClick={() => setSpeakerView(!speakerView)} />
         <ToolButton label={t("room.more")} icon={<Ellipsis className={icon} />} active={panel === "more"} badge={moderator && waiting.length ? waiting.length : 0} onClick={() => toggle("more")} />
         <ToolButton label={t("meeting.leave")} icon={<PhoneOff className={icon} />} danger onClick={() => void leave()} />
       </nav>

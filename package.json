@@ -16,6 +16,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@digitalsamba/embedded-sdk": "^0.0.60",
     "@livekit/components-react": "^2.9.26",
     "@livekit/components-styles": "^1.2.0",
     "@livekit/track-processors": "^0.9.1",

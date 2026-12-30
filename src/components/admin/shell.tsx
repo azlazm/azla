@@ -8,7 +8,7 @@ import { LanguageSwitcher, ThemeSwitcher } from "@/components/preferences";
 import { Logo } from "@/components/site-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 
-type AdminPath = "dashboard" | "users" | "meetings" | "reports" | "appeals" | "announcements" | "premium" | "backgrounds" | "audit-logs" | "maintenance";
+type AdminPath = "dashboard" | "users" | "meetings" | "reports" | "appeals" | "announcements" | "premium" | "backgrounds" | "audit-logs" | "maintenance" | "video";
 
 export function AdminShell({ current, children }: { current: AdminPath; children: React.ReactNode }) {
   const { t } = useI18n();
@@ -35,6 +35,7 @@ export function AdminShell({ current, children }: { current: AdminPath; children
         {link("backgrounds", "background.title")}
         {link("audit-logs", "admin.audit")}
         {link("maintenance", "maint.nav")}
+        {link("video", "video.nav")}
       </nav>
       {children}
     </main>

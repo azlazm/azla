@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+// The backup video room is embedded, so it needs the camera, microphone and screen permissions too.
+const subdomain = process.env.DIGITAL_SAMBA_SUBDOMAIN?.trim() ?? "";
+const media = /^[a-z0-9-]+$/.test(subdomain) ? `(self "https://${subdomain}.digitalsamba.com")` : "(self)";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Keeps a visited or prefetched page for 30 seconds in this browser tab only.
@@ -11,7 +15,7 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
-      { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=()" },
+      { key: "Permissions-Policy", value: `camera=${media}, microphone=${media}, display-capture=${media}, geolocation=()` },
     ] }];
   },
 };
