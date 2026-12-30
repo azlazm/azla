@@ -8,6 +8,8 @@ import type { MessageKey } from "@/lib/i18n/en";
 import { FormMessage } from "@/components/auth/forms";
 import { Button } from "@/components/ui/button";
 import { AdminShell } from "./shell";
+import { LiveKitUsageReport } from "./livekit-report";
+import type { LiveKitReport } from "@/lib/admin/livekit-report";
 
 export type VideoStatus = {
   enabled: boolean; livekitLimit: number; reserve: number; livekitUsed: number; usageKnown: boolean; backupLimit: number; backupUsed: number;
@@ -15,7 +17,7 @@ export type VideoStatus = {
   // Present once migration 0032 has run.
   livekitConfirmed?: number | null; livekitConfirmedAt?: string | null; livekitCounted?: number; trackingSince?: string;
 };
-type Props = { status: VideoStatus | null; missing: string[] };
+type Props = { status: VideoStatus | null; missing: string[]; report: LiveKitReport | null };
 const field = "h-11 w-full rounded-xl border border-border bg-background px-3";
 const card = "grid content-start gap-3 rounded-2xl border border-border p-4";
 
@@ -23,7 +25,7 @@ export function VideoView(props: Props) {
   return <AdminShell current="video"><Content {...props} /></AdminShell>;
 }
 
-function Content({ status, missing }: Props) {
+function Content({ status, missing, report }: Props) {
   const { t, locale } = useI18n();
   const [state, run, pending] = useActionState(saveVideo, {});
   const [period] = useState(() => usagePeriod(new Date()));
@@ -40,6 +42,7 @@ function Content({ status, missing }: Props) {
         <h1 className="text-lg font-semibold">{t("video.nav")}</h1>
         <div className="grid gap-1">
           <h2 className="font-semibold">LiveKit</h2>
+          <p className="text-xs text-muted-foreground">{t("hook.failoverNote")}</p>
           <p className="text-xs text-muted-foreground" suppressHydrationWarning>{t("usage.period")}: {range}. {t("usage.resets")} {day(period.reset)}, 00:00 UTC.</p>
           <dl className="grid gap-1">
             {detailed && row("usage.confirmed", usage.confirmed === null ? t("usage.none") : n(usage.confirmed))}
@@ -69,6 +72,7 @@ function Content({ status, missing }: Props) {
         <Button type="submit" disabled={pending}>{t(pending ? "auth.wait" : "maint.save")}</Button>
         <FormMessage state={state} />
       </form>
+      <LiveKitUsageReport report={report} className={`${card} md:col-span-2`} />
       <section className={`${card} md:col-span-2`}>
         <h2 className="font-semibold">{t("video.history")}</h2>
         {status.events.length === 0 && <p className="text-muted-foreground">{t("video.noHistory")}</p>}
