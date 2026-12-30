@@ -32,7 +32,8 @@ import { record } from "@/lib/perf";
 import { Diagnostics } from "@/components/diagnostics";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LanguageSwitcher, ThemeSwitcher } from "@/components/preferences";
-import { Stage, type Floating } from "./call";
+import { FloatingReactions, Stage, type Floating } from "./call";
+import { useReactions } from "@/lib/meetings/use-reactions";
 import { Chat } from "./chat";
 import { Polls } from "./polls";
 import { Whiteboard } from "./whiteboard";
@@ -231,6 +232,13 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     }
   });
 
+  const sendReaction = useReactions(lobby.id, userId, connected || onBackup, (emoji, user, key) =>
+    float(emoji, admitted.find((p) => p.user_id === user)?.display_name ?? "", key));
+  // While a move is under way some people are no longer on LiveKit.
+  const moving = backup.optimizing || onBackup;
+  const movingRef = useRef(moving);
+  useEffect(() => { movingRef.current = moving; });
+
   const changeHand = async (user: string, raised: boolean) => {
     const start = performance.now();
     const id = publish(raised ? { type: "raise_hand" } : { type: "lower_hand", target: user });
@@ -248,7 +256,10 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
   const react = (emoji: (typeof liveReactions)[number], at: number) => {
     if (at - lastReaction.current < 1000) return;
     lastReaction.current = at;
-    float(emoji, t("chat.you"), publish({ type: "reaction", emoji }));
+    if (moving) {
+      float(emoji, t("chat.you"), `mine-${at}`);
+      void sendReaction(emoji);
+    } else float(emoji, t("chat.you"), publish({ type: "reaction", emoji }));
     setPanel(null);
   };
 
@@ -259,6 +270,8 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     if (!moderator) return;
     const left = (participant: { identity: string }) => {
       setTimeout(() => {
+        // Changing video provider is not leaving: hands stay up.
+        if (movingRef.current || room.state !== ConnectionState.Connected) return;
         if (!room.remoteParticipants.has(participant.identity) && handRank(handsNow.current, participant.identity) >= 0)
           void setHand(participant.identity, false);
       }, 15000);
@@ -346,7 +359,10 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
             <p role="status" className="absolute inset-x-0 top-3 z-10 text-center text-sm">{t("video.optimizing")}</p>
           )}
           {onBackup && !maintenance ? (
-            <BackupStage key={backup.room} code={lobby.code} mic={mic && canSpeak} camera={camera && !viewer} />
+            <>
+              <BackupStage key={backup.room} code={lobby.code} mic={mic && canSpeak} camera={camera && !viewer} />
+              <FloatingReactions floating={floating} />
+            </>
           ) : state === ConnectionState.Disconnected && maintenance ? (
             <div className="grid h-full place-items-center p-4 text-center">
               <p role="alert" className="max-w-xs text-sm">{t(joined ? "maint.stopped" : "maint.blocked")}</p>
@@ -405,7 +421,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
                 <section>
                   <h3 className="font-semibold">{t("meeting.people")} ({admitted.length})</h3>
                   {moderator && admitted.some((p) => p.role === "participant") && (
-                    <Button type="button" variant="outline" className="mt-2" disabled={pending} onClick={() => stop(null, "mute")}>{t("manage.muteAll")}</Button>
+                    <Button type="button" variant="outline" className="mt-2" disabled={pending || onBackup} onClick={() => stop(null, "mute")}>{t("manage.muteAll")}</Button>
                   )}
                   <ul className="divide-y divide-border">
                     {[...admitted].sort((a, b) => (handRank(hands, a.user_id) + 1 || 1e6) - (handRank(hands, b.user_id) + 1 || 1e6)).map((p) => {
@@ -430,7 +446,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
                                   </Button>
                                 )}
                                 {manageable && (["mute", "stopVideo"] as const).map((action) => (
-                                  <Button key={action} type="button" variant="outline" disabled={pending} onClick={() => stop(p.user_id, action)}>{t(`manage.${action}`)}</Button>
+                                  <Button key={action} type="button" variant="outline" disabled={pending || onBackup} onClick={() => stop(p.user_id, action)}>{t(`manage.${action}`)}</Button>
                                 ))}
                                 {manageable && <Button type="button" variant="outline" disabled={pending} onClick={() => act(p, "remove")}>{t("manage.remove")}</Button>}
                                 {isHost && p.user_id !== userId && <>
@@ -451,9 +467,9 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
             {panel === "reactions" && (
               <div className="grid grid-cols-5 gap-2">
                 {liveReactions.map((emoji) => (
-                  <button key={emoji} type="button" disabled={!connected} className="h-12 rounded-xl bg-muted text-2xl disabled:opacity-40" aria-label={`${t("chat.react")} ${emoji}`} onClick={(e) => react(emoji, e.timeStamp)}>{emoji}</button>
+                  <button key={emoji} type="button" disabled={!connected && !onBackup} className="h-12 rounded-xl bg-muted text-2xl disabled:opacity-40" aria-label={`${t("chat.react")} ${emoji}`} onClick={(e) => react(emoji, e.timeStamp)}>{emoji}</button>
                 ))}
-                {!connected && <p className="col-span-5 text-sm text-muted-foreground">{t("room.joinFirst")}</p>}
+                {!connected && !onBackup && <p className="col-span-5 text-sm text-muted-foreground">{t("room.joinFirst")}</p>}
               </div>
             )}
 
@@ -494,7 +510,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
                     <h3 className="font-semibold">{t("app.settings")}</h3>
                     {settingKeys.map((key) => (
                       <label key={key} className="flex min-h-11 items-center gap-3 text-sm">
-                        <input type="checkbox" className="size-5" checked={optimistic[key]} disabled={pending} onChange={(e) => changeSetting(key, e.target.checked)} />{t(`setting.${key}`)}
+                        <input type="checkbox" className="size-5" checked={optimistic[key]} disabled={pending || (onBackup && (key === "allow_unmute" || key === "allow_screen_share"))} onChange={(e) => changeSetting(key, e.target.checked)} />{t(`setting.${key}`)}
                       </label>
                     ))}
                   </section>

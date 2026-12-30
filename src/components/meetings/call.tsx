@@ -9,6 +9,18 @@ import { handRank, type Hand } from "@/lib/meetings/hands";
 export type Floating = { key: string; emoji: string; name: string; left: number };
 type Props = { webinar: boolean; speakerView: boolean; hands: Hand[]; floating: Floating[] };
 
+export function FloatingReactions({ floating }: { floating: Floating[] }) {
+  return (
+    <div aria-live="polite" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+      {floating.map((f) => (
+        <span key={f.key} className="az-float absolute bottom-4 grid justify-items-center text-4xl" style={{ left: `${f.left}%` }}>
+          {f.emoji}<span className="rounded-full bg-black/70 px-2 text-xs text-white">{f.name}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** The video stage. Tiles are never re-created; only their order and size change. */
 export function Stage({ webinar, speakerView, hands, floating }: Props) {
   const { t } = useI18n();
@@ -55,13 +67,7 @@ export function Stage({ webinar, speakerView, hands, floating }: Props) {
         })}
       </div>
       {hands.length > 0 && <span className="pointer-events-none absolute end-3 top-3 z-10 rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-black">✋ {hands.length}</span>}
-      <div aria-live="polite" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        {floating.map((f) => (
-          <span key={f.key} className="az-float absolute bottom-4 grid justify-items-center text-4xl" style={{ left: `${f.left}%` }}>
-            {f.emoji}<span className="rounded-full bg-black/70 px-2 text-xs text-white">{f.name}</span>
-          </span>
-        ))}
-      </div>
+      <FloatingReactions floating={floating} />
     </>
   );
 }
