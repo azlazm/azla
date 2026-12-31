@@ -80,10 +80,11 @@ docs/              # Documentation (including panduan.md)
 ---
 
 ## Setup Notes
-```bash
+
 Supabase
 Buat project di [supabase.com](https://supabase.com/)
 Jalankan migration secara berurutan di SQL Editor:
+```bash
 0001_schema.sql
 0002_avatars.sql
 0003_meetings.sql
