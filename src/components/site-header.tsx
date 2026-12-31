@@ -8,11 +8,11 @@ import { LogoMark } from "./brand";
 import { Button, buttonVariants } from "./ui/button";
 import { LanguageSwitcher, ThemeSwitcher } from "./preferences";
 
-export function Logo() {
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
+    <Link href="/" aria-label="AZLA" className="flex items-center gap-2 text-lg font-bold tracking-tight">
       <LogoMark />
-      AZLA
+      <span className={compact ? "max-sm:hidden" : undefined}>AZLA</span>
     </Link>
   );
 }

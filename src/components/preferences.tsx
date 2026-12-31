@@ -29,7 +29,8 @@ export function ThemeSwitcher() {
 }
 
 /** A list box of our own, because a native select cannot show the flags. */
-export function LanguageSwitcher() {
+/** `compact` shows only the flag on small screens. The button keeps its full spoken label. */
+export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const { locale, setLocale, t } = useI18n();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -81,8 +82,8 @@ export function LanguageSwitcher() {
       <button ref={button} type="button" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined}
         aria-label={`${t("settings.language")}: ${current.label}`} onClick={() => (open ? close() : show())}
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); show(); } }}
-        className="flex h-10 items-center gap-2 rounded-full border border-border bg-background px-3 text-sm">
-        <Flag code={current.code} /><span lang={current.code}>{current.label}</span><ChevronDown className="size-4" aria-hidden />
+        className="flex h-10 items-center gap-2 rounded-full border border-border bg-background px-3 text-sm max-md:gap-1 max-md:px-2">
+        <Flag code={current.code} /><span lang={current.code} className={cn(compact && "max-md:hidden")}>{current.label}</span><ChevronDown className="size-4" aria-hidden />
       </button>
       {open && (
         <ul ref={list} id={id} role="listbox" tabIndex={-1} aria-label={t("settings.language")} aria-activedescendant={`${id}-${active}`} onKeyDown={onKey}
