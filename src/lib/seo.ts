@@ -7,7 +7,7 @@ export const TITLE = "AZLA — Video Conferencing";
 export const DESCRIPTION = "Video meetings in your browser, with chat, screen sharing and a shared whiteboard.";
 
 /** The only pages meant for search results. */
-export const PUBLIC_PATHS = ["/", "/pricing"];
+export const PUBLIC_PATHS = ["/", "/pricing", "/privacy"];
 /** First path segments that must never appear in search results. */
 export const PRIVATE_SECTIONS = ["api", "auth", "app", "admin", "m", "i", "join", "start", "premium", "sign-in", "register", "forgot-password", "reset-password", "suspended"];
 

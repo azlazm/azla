@@ -63,6 +63,7 @@ export const zh: Record<MessageKey, string> = {
   "faq.size.a": "我们的目标是每个会议室 100 人。完成压力测试前不确认任何数字。",
   "faq.free.q": "会免费吗？",
   "faq.free.a": "是的。提供免费套餐；其限制和 Premium 套餐见价格页面。",
+  "footer.privacy": "隐私政策",
   "footer.tagline": "基于浏览器的视频会议。",
   "app.home": "首页",
   "app.schedule": "预约",

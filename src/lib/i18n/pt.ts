@@ -63,6 +63,7 @@ export const pt: Record<MessageKey, string> = {
   "faq.size.a": "Nossa meta são 100 por sala. Nenhum número é confirmado antes dos testes de carga.",
   "faq.free.q": "Vai ser gratuito?",
   "faq.free.a": "Sim. Há um plano gratuito; os limites e os planos Premium estão na página de preços.",
+  "footer.privacy": "Política de Privacidade",
   "footer.tagline": "Reuniões por vídeo no navegador.",
   "app.home": "Início",
   "app.schedule": "Agendar",

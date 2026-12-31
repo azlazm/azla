@@ -45,6 +45,7 @@ export const en = {
   "faq.ready.q": "Can I hold a meeting now?", "faq.ready.a": "Yes. Create a room, share the link and join with video and chat.",
   "faq.size.q": "How many people can join?", "faq.size.a": "100 per room is our target. No figure is confirmed until load testing is done.",
   "faq.free.q": "Will it be free?", "faq.free.a": "Yes. There is a free plan; its limits and the Premium plans are shown on the pricing page.",
+  "footer.privacy": "Privacy Policy",
   "footer.tagline": "Browser-based video meetings.",
   "app.home": "Home", "app.schedule": "Schedule", "app.history": "History", "app.settings": "Settings",
   "app.welcome": "Welcome to AZLA", "app.empty": "Meetings will appear here once meeting management is available.",

@@ -147,7 +147,7 @@ export function Landing() {
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 text-sm text-muted-foreground">
           <span>© 2026 AZLA. {t("footer.tagline")}</span>
           <nav className="flex flex-wrap gap-4">
-            {([["/#features", "nav.features"], ["/#how", "how.title"], ["/pricing", "nav.pricing"], ["/#faq", "nav.faq"], ["/app", "nav.app"]] as const).map(([href, key]) => (
+            {([["/#features", "nav.features"], ["/#how", "how.title"], ["/pricing", "nav.pricing"], ["/#faq", "nav.faq"], ["/privacy", "footer.privacy"], ["/app", "nav.app"]] as const).map(([href, key]) => (
               <Link key={href} href={href} className="hover:text-foreground">{t(key)}</Link>
             ))}
           </nav>

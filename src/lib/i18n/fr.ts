@@ -63,6 +63,7 @@ export const fr: Record<MessageKey, string> = {
   "faq.size.a": "Notre objectif est de 100 par salle. Aucun chiffre n’est confirmé avant les tests de charge.",
   "faq.free.q": "Est-ce que ce sera gratuit ?",
   "faq.free.a": "Oui. Il existe une offre gratuite ; ses limites et les offres Premium figurent sur la page des tarifs.",
+  "footer.privacy": "Politique de confidentialité",
   "footer.tagline": "Réunions vidéo dans le navigateur.",
   "app.home": "Accueil",
   "app.schedule": "Planifier",

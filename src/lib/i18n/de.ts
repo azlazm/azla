@@ -63,6 +63,7 @@ export const de: Record<MessageKey, string> = {
   "faq.size.a": "Unser Ziel sind 100 pro Raum. Vor Lasttests wird keine Zahl bestätigt.",
   "faq.free.q": "Wird es kostenlos sein?",
   "faq.free.a": "Ja. Es gibt einen kostenlosen Tarif; Grenzen und Premium-Tarife stehen auf der Preisseite.",
+  "footer.privacy": "Datenschutzerklärung",
   "footer.tagline": "Videomeetings im Browser.",
   "app.home": "Start",
   "app.schedule": "Planen",

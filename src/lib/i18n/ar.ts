@@ -63,6 +63,7 @@ export const ar: Record<MessageKey, string> = {
   "faq.size.a": "هدفنا 100 لكل غرفة. لن يُؤكَّد أي رقم قبل إجراء اختبار الحمل.",
   "faq.free.q": "هل سيكون مجانيًا؟",
   "faq.free.a": "نعم. هناك خطة مجانية، وتظهر حدودها وخطط Premium في صفحة الأسعار.",
+  "footer.privacy": "سياسة الخصوصية",
   "footer.tagline": "اجتماعات فيديو من المتصفح.",
   "app.home": "الرئيسية",
   "app.schedule": "الجدولة",

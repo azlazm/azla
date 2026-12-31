@@ -63,6 +63,7 @@ export const ja: Record<MessageKey, string> = {
   "faq.size.a": "1ルーム100人が目標です。負荷テストが終わるまで人数は確定しません。",
   "faq.free.q": "無料ですか？",
   "faq.free.a": "はい。無料プランがあります。上限と Premium プランは料金ページをご覧ください。",
+  "footer.privacy": "プライバシーポリシー",
   "footer.tagline": "ブラウザで使えるビデオ会議。",
   "app.home": "ホーム",
   "app.schedule": "予定を作成",

@@ -47,6 +47,7 @@ export const id: Record<MessageKey, string> = {
   "faq.ready.q": "Apakah sudah bisa dipakai rapat?", "faq.ready.a": "Sudah. Buat ruang, bagikan tautan, lalu gabung dengan video dan chat.",
   "faq.size.q": "Berapa orang yang bisa bergabung?", "faq.size.a": "Target kami 100 orang per ruang. Angka pasti menunggu uji beban.",
   "faq.free.q": "Apakah gratis?", "faq.free.a": "Ya. Ada paket gratis; batasnya dan paket Premium tercantum di halaman harga.",
+  "footer.privacy": "Kebijakan Privasi",
   "footer.tagline": "Rapat video di browser.",
   "app.home": "Beranda", "app.schedule": "Jadwal", "app.history": "Riwayat", "app.settings": "Pengaturan",
   "app.welcome": "Selamat datang di AZLA", "app.empty": "Rapat akan muncul di sini setelah pengelolaan rapat tersedia.",
