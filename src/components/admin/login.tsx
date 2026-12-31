@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import { adminSignIn, adminSignOut, startEnrollment, verifyCode, type AdminState } from "@/lib/admin/actions";
 import { useI18n } from "@/lib/i18n/provider";
 import { Field, FormMessage } from "@/components/auth/forms";
+import { Turnstile } from "@/components/auth/turnstile";
 import { LanguageSwitcher, ThemeSwitcher } from "@/components/preferences";
 import { Logo } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ function Password() {
     <form method="post" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => action(data)); }}>
       <Field label={t("auth.email")} name="email" type="email" autoComplete="username" required />
       <Field label={t("auth.password")} name="password" type="password" autoComplete="current-password" required />
+      <Turnstile round={state} />
       <FormMessage state={state} />
       <Button type="submit" size="lg" disabled={pending}>{t(pending ? "auth.wait" : "nav.signIn")}</Button>
     </form>

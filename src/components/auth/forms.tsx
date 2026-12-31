@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { forgotPassword, register, resetPassword, signIn, type FormState } from "@/lib/auth/actions";
+import { forgotPassword, register, resetPassword, signIn, signInWithGoogle, type FormState } from "@/lib/auth/actions";
+import { GOOGLE_SIGN_IN } from "@/lib/auth/security";
+import { Turnstile } from "./turnstile";
 import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/en";
 import { Button } from "@/components/ui/button";
@@ -66,9 +68,11 @@ export function AuthForm({ mode, initial, next, factorId }: { mode: Mode; initia
             <Field label={t("admin.code")} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}" required />
           </>
         )}
+        {mode !== "reset" && <Turnstile round={state} />}
         <FormMessage state={state} />
         <Button type="submit" size="lg" disabled={pending}>{t(pending ? "auth.wait" : `auth.submit.${mode}`)}</Button>
       </form>
+      {GOOGLE_SIGN_IN && (mode === "signIn" || mode === "register") && <Google next={next ?? "/app"} />}
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         {mode === "signIn" && <>{link("/forgot-password", "auth.title.forgot")}{link(`/register${query}`, "nav.register")}</>}
         {(mode === "register" || mode === "forgot") && link(`/sign-in${query}`, "nav.signIn")}
@@ -76,5 +80,25 @@ export function AuthForm({ mode, initial, next, factorId }: { mode: Mode; initia
         <LanguageSwitcher />
       </div>
     </main>
+  );
+}
+
+function Google({ next }: { next: string }) {
+  const { t } = useI18n();
+  const [state, setState] = useState<FormState>({});
+  const [pending, setPending] = useState(false);
+  // On success the server sends the browser to Google, so only a failure comes back.
+  const start = async () => {
+    setPending(true);
+    setState((await signInWithGoogle(next)) ?? {});
+    setPending(false);
+  };
+  return (
+    <div className="grid gap-3">
+      <Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => startTransition(start)}>
+        {t(pending ? "auth.wait" : "auth.google")}
+      </Button>
+      <FormMessage state={state} />
+    </div>
   );
 }

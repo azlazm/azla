@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { origin } from "./request";
 import { signInSchema } from "@/lib/auth/schemas";
+import { captchaToken } from "@/lib/auth/security";
 import type { MessageKey } from "@/lib/i18n/en";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,9 @@ export async function adminSignIn(_: AdminState, form: FormData): Promise<AdminS
   const open = await allowed(input.data.email);
   if (!supabase || open === null) return { message: "admin.notConfigured" };
   if (!open) return { message: "auth.rateLimited" };
-  const { data, error } = await supabase.auth.signInWithPassword(input.data);
+  const { data, error } = await supabase.auth.signInWithPassword({ ...input.data, options: { captchaToken: captchaToken(form) } });
+  // A failed anti-bot check says nothing about the password, so it is not logged as a bad login.
+  if (error?.code === "captcha_failed") return { message: "auth.captcha" };
   const role = error ? null : (await supabase.rpc("my_admin_role")).data;
   if (role !== "admin" && role !== "super_admin") {
     if (!error) await supabase.auth.signOut({ scope: "local" });
