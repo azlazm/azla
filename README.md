@@ -1,81 +1,101 @@
 # AZLA
 
-Browser-based video conferencing platform. **Status: Phase 5 (chat and moderation).**
+**Browser-based video conferencing platform**  
+Built with Next.js + Supabase + LiveKit
 
-## Run locally (Kali Linux WSL)
+[![Status](https://img.shields.io/badge/Status-Phase%205-blue)](https://github.com/azlazm/azla)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Realtime-green)](https://supabase.com/)
+[![LiveKit](https://img.shields.io/badge/LiveKit-Video-purple)](https://livekit.io/)
+
+> Platform video conference modern berbasis browser.  
+> Saat ini berada di **Phase 5** (Chat & Moderation).
+
+🌐 [azlazm.my.id](https://azlazm.my.id)
+
+---
+
+## Features
+
+- Real-time video & audio (LiveKit)
+- Authentication (Google Sign-In + Email)
+- Meeting management & dashboard
+- In-meeting chat & moderation
+- Cloudflare Turnstile (bot protection)
+- Multi-language (English & Indonesian)
+- Advanced tools: polls, whiteboard, local recording, attendance, calendar *(Phase 6)*
+
+---
+
+## Quick Start
 
 ```bash
+# Install dependencies
 npm install
-npm run dev        # http://localhost:3000
-```
 
-## Checks
+# Setup environment
+cp .env.example .env.local
+# Isi NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, LIVEKIT_*, dll
 
-```bash
-npm run typecheck && npm run lint && npm test && npm run build
-npx playwright install --with-deps chromium && npm run test:e2e
-```
+# Run development server
+npm run dev
 
-## Structure
-
-| Path | Content |
+| Layer | Technology |
 | --- | --- |
-| `src/app` | Routes (App Router) |
-| `src/components` | UI; `ui/` follows the shadcn pattern |
-| `src/lib/i18n` | English and Indonesian dictionaries |
+| Frontend | Next.js 15 (App Router) |
+| Language | TypeScript (strict) |
+| UI | Tailwind + shadcn/ui |
+| Backend | Supabase (Auth + DB + RLS) |
+| Video | LiveKit |
+| Auth | Google OAuth + Email |
+| Security | Cloudflare Turnstile |
+| Testing | Vitest + Playwright |
 
-## Conventions
+src/
+├── app/           # Routes (App Router)
+├── components/    # UI components (shadcn pattern)
+└── lib/i18n/      # English & Indonesian dictionaries
 
-- TypeScript strict mode.
-- Interface text goes through `t()`; add keys to both dictionaries. Brand and language names are not translated.
-- Unfinished features are labelled "Coming soon".
-- Secrets live in `.env.local` (git-ignored) and never use the `NEXT_PUBLIC_` prefix. The Supabase publishable key is public by design; RLS protects the data.
+supabase/          # Migrations & tests
+e2e/               # End-to-end tests
+docs/              # Documentation (including panduan.md)
 
-## Progress
+| Phase | Description | Status |
+| --- | --- | --- |
+| 1 | Foundation | ✅ Done |
+| 2 | Authentication & Database | ✅ Done |
+| 3 | Dashboard & Meeting Management | ✅ Done |
+| 4 | Live Video & Audio | ✅ Deployed |
+| 5 | Chat & Moderation | 🔄 In Progress |
+| 6 | Advanced Features (Polls, Whiteboard...) | 📝 Written |
+| 7 | Security & Performance | 📝 Written |
+| 8 | Deployment | 📝 Written |
 
-- [x] Phase 1 — foundation
-- [x] Phase 2 — authentication and database
-- [x] Phase 3 — dashboard and meeting management
-- [ ] Phase 4 — live video and audio (deployed; live test not yet confirmed)
-- [ ] Phase 5 — chat and moderation (written; awaiting verification)
-- [ ] Phase 6 — advanced features (part 1 written: polls, whiteboard, local recording, attendance, calendar)
-- [ ] Phase 7 — security and performance (written; awaiting verification)
-- [ ] Phase 8 — deployment (scripts and guide written; awaiting verification)
+Setup Notes
+Supabase
+Buat project di [supabase.com](https://supabase.com/)
+Jalankan migration secara berurutan di SQL Editor:
+0001_schema.sql
+0002_avatars.sql
+0003_meetings.sql
+0004_chat.sql (untuk Phase 5)
+0005_class_tools.sql
+0006_security.sql
+Set Site URL & Redirect URL ke http://localhost:3000
 
-## Supabase setup
+LiveKit
+Buat project di [cloud.livekit.io](https://cloud.livekit.io/) lalu isi:
 
-1. Create a project at supabase.com.
-2. SQL Editor: run `supabase/migrations/0001_schema.sql`, then `0002_avatars.sql` and `0003_meetings.sql`, once each.
-3. Authentication > URL Configuration: Site URL `http://localhost:3000`, redirect URL `http://localhost:3000/**`.
-4. Copy `.env.example` to `.env.local`, fill in the project URL and publishable key, restart `npm run dev`.
+LIVEKIT_URL=
+LIVEKIT_API_KEY=
+LIVEKIT_API_SECRET=
 
-Email links must be opened in the browser that requested them. The built-in mail service is heavily rate limited; configure custom SMTP before real use.
+npm run typecheck   # Type checking
+npm run lint        # ESLint
+npm test            # Unit tests
+npm run build       # Production build
+npm run test:e2e    # Playwright e2e
 
-### Database tests (plain PostgreSQL, empty database)
 
-Run `supabase/tests/stub.sql`, both migrations, then `supabase/tests/rls.sql` with `psql`. Never run the stub against Supabase.
+Langsung paste ke `README.md` ya. Kalau sudah di-commit, kasih tau biar saya cek lagi tampilannya.
 
-`supabase/tests/meetings.sql` needs its own empty database (stub, then all migrations).
-
-## LiveKit setup
-
-Create a project at cloud.livekit.io (or self-host), then set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` in `.env.local` and in Vercel. The secret must stay server side.
-
-## Chat setup
-
-Run `supabase/migrations/0004_chat.sql` in the Supabase SQL editor before deploying this phase.
-
-## Class tools setup
-
-Run `supabase/migrations/0005_class_tools.sql` in the Supabase SQL editor **before** deploying.
-
-## Security setup
-
-Run `supabase/migrations/0006_security.sql` **before** deploying. Turn email confirmation back on (with custom SMTP) before real use. See `docs/load-test.md`.
-
-## Release
-
-1. Paste `supabase/verify.sql` into the Supabase SQL editor; every row must be true.
-2. Run `bash scripts/deploy.sh`.
-
-User guide (Indonesian): `docs/panduan.md`.
