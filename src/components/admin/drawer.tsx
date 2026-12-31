@@ -1,26 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
-import type { MessageKey } from "@/lib/i18n/en";
 import { Logo } from "@/components/site-header";
-import { cn } from "@/lib/utils";
-
-type Props = { current: string; pages: readonly (readonly [string, MessageKey])[] };
+import { AdminNav, type AdminPath } from "./nav";
 
 /**
  * The admin menu on phones: a panel from the start side (left, or right in Arabic). A modal dialog, so
  * the browser keeps the focus inside it, closes it with Escape and dims the page behind.
  */
-export function AdminDrawer({ current, pages }: Props) {
+export function AdminDrawer({ current }: { current: AdminPath }) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const close = () => dialog.current?.close();
 
-  // Turning the phone or widening the window shows the tabs, so the panel must not stay open unseen.
+  // Turning the phone or widening the window shows the side menu, so the panel must not stay open unseen.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 768px)");
     const onChange = () => { if (wide.matches) dialog.current?.close(); };
@@ -44,14 +40,7 @@ export function AdminDrawer({ current, pages }: Props) {
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <nav className="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain p-3">
-            {pages.map(([path, label]) => (
-              <Link key={path} href={`/admin/${path}`} aria-current={current === path ? "page" : undefined} onClick={close}
-                className={cn("w-full rounded-xl px-4 py-3 text-start font-medium transition", current === path ? "bg-foreground text-background" : "hover:bg-muted")}>
-                {t(label)}
-              </Link>
-            ))}
-          </nav>
+          <AdminNav current={current} onPick={close} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3" />
         </div>
       </dialog>
     </div>
