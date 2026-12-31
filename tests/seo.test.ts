@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
@@ -12,7 +13,13 @@ describe("search engines", () => {
     expect(robots().sitemap).toBe(`${SITE}/sitemap.xml`);
     expect(robots().rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/api/", "/auth/"] });
   });
+  it("keeps pricing and the sitemap itself out of search results", () => {
+    expect(PUBLIC_PATHS).not.toContain("/pricing");
+    expect(readFileSync("src/app/pricing/page.tsx", "utf8")).toContain("robots: { index: false, follow: true }");
+    expect(readFileSync("next.config.ts", "utf8")).toContain('source: "/sitemap.xml", headers: [{ key: "X-Robots-Tag", value: "noindex" }]');
+  });
   it("writes valid structured data", () => {
-    expect(JSON.parse(jsonLd()).url).toBe(`${SITE}/`);
+    const [site, organization] = JSON.parse(jsonLd())["@graph"];
+    expect([site.url, organization.logo]).toEqual([`${SITE}/`, `${SITE}/icons/icon-512.png`]);
   });
 });

@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
       { key: "Permissions-Policy", value: `camera=${media}, microphone=${media}, display-capture=${media}, geolocation=()` },
     ] },
+    // The sitemap stays readable for search engines but is not shown as a result of its own.
+    { source: "/sitemap.xml", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     // Signed-in pages, meeting rooms and invitations stay out of search results.
     { source: `/:section(${PRIVATE_SECTIONS.join("|")})/:rest*`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
   },

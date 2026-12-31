@@ -2,7 +2,8 @@ import { PricingView } from "@/components/premium";
 import { publicCapacity, publicPlans } from "@/lib/premium/plans";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("/pricing", "Pricing — AZLA", "AZLA plans: free video meetings and Premium options.");
+// Open to everyone, but kept out of search results so that only the home page introduces AZLA.
+export const metadata = { ...pageMeta("/pricing", "Pricing — AZLA", "AZLA plans: free video meetings and Premium options."), robots: { index: false, follow: true } };
 
 export const dynamic = "force-dynamic";
 
