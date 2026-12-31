@@ -17,13 +17,7 @@ Built with Next.js + Supabase + LiveKit
 
 ## Features
 
-- Real-time video & audio (LiveKit)
-- Authentication (Google Sign-In + Email)
-- Meeting management & dashboard
-- In-meeting chat & moderation
-- Cloudflare Turnstile (bot protection)
-- Multi-language (English & Indonesian)
-- Advanced tools: polls, whiteboard, local recording, attendance, calendar *(Phase 6)*
+AZLA dilengkapi dengan real-time video & audio menggunakan LiveKit, autentikasi via Google Sign-In dan Email, manajemen meeting beserta dashboard, chat dalam meeting beserta fitur moderasi, perlindungan bot menggunakan Cloudflare Turnstile, dukungan multi-bahasa (English & Indonesian), serta fitur lanjutan seperti polls, whiteboard, local recording, attendance, dan calendar (Phase 6).
 
 ---
 
@@ -39,63 +33,3 @@ cp .env.example .env.local
 
 # Run development server
 npm run dev
-
-| Layer | Technology |
-| --- | --- |
-| Frontend | Next.js 15 (App Router) |
-| Language | TypeScript (strict) |
-| UI | Tailwind + shadcn/ui |
-| Backend | Supabase (Auth + DB + RLS) |
-| Video | LiveKit |
-| Auth | Google OAuth + Email |
-| Security | Cloudflare Turnstile |
-| Testing | Vitest + Playwright |
-
-src/
-├── app/           # Routes (App Router)
-├── components/    # UI components (shadcn pattern)
-└── lib/i18n/      # English & Indonesian dictionaries
-
-supabase/          # Migrations & tests
-e2e/               # End-to-end tests
-docs/              # Documentation (including panduan.md)
-
-| Phase | Description | Status |
-| --- | --- | --- |
-| 1 | Foundation | ✅ Done |
-| 2 | Authentication & Database | ✅ Done |
-| 3 | Dashboard & Meeting Management | ✅ Done |
-| 4 | Live Video & Audio | ✅ Deployed |
-| 5 | Chat & Moderation | 🔄 In Progress |
-| 6 | Advanced Features (Polls, Whiteboard...) | 📝 Written |
-| 7 | Security & Performance | 📝 Written |
-| 8 | Deployment | 📝 Written |
-
-Setup Notes
-Supabase
-Buat project di [supabase.com](https://supabase.com/)
-Jalankan migration secara berurutan di SQL Editor:
-0001_schema.sql
-0002_avatars.sql
-0003_meetings.sql
-0004_chat.sql (untuk Phase 5)
-0005_class_tools.sql
-0006_security.sql
-Set Site URL & Redirect URL ke http://localhost:3000
-
-LiveKit
-Buat project di [cloud.livekit.io](https://cloud.livekit.io/) lalu isi:
-
-LIVEKIT_URL=
-LIVEKIT_API_KEY=
-LIVEKIT_API_SECRET=
-
-npm run typecheck   # Type checking
-npm run lint        # ESLint
-npm test            # Unit tests
-npm run build       # Production build
-npm run test:e2e    # Playwright e2e
-
-
-Langsung paste ke `README.md` ya. Kalau sudah di-commit, kasih tau biar saya cek lagi tampilannya.
-
