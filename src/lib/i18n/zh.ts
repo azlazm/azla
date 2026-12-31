@@ -769,6 +769,8 @@ export const zh: Record<MessageKey, string> = {
   "cta.body": "创建账户，开启第一个会议室。",
   "carousel.play": "开始自动轮播",
   "carousel.pause": "暂停自动轮播",
+  "update.ready": "AZLA 有新版本可用。",
+  "update.now": "立即更新",
   "pwa.install": "安装 AZLA",
   "pwa.title": "将 AZLA 用作应用",
   "pwa.body": "将 AZLA 添加到设备，在独立窗口中打开。网页版照常可用。",

@@ -769,6 +769,8 @@ export const pt: Record<MessageKey, string> = {
   "cta.body": "Crie uma conta e abra sua primeira sala.",
   "carousel.play": "Iniciar rolagem automática",
   "carousel.pause": "Pausar rolagem automática",
+  "update.ready": "Há uma nova versão do AZLA.",
+  "update.now": "Atualizar agora",
   "pwa.install": "Instalar o AZLA",
   "pwa.title": "AZLA como aplicativo",
   "pwa.body": "Adicione o AZLA ao aparelho e abra em janela própria. O site continua funcionando.",

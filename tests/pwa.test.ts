@@ -4,6 +4,7 @@ import { nextIndex } from "../src/lib/carousel";
 import { dayKey, monthCells } from "../src/lib/calendar";
 import { assetLinks } from "../src/lib/pwa/assetlinks";
 import { installGuide, offerAllowed } from "../src/lib/pwa/logic";
+import { isNewer } from "../src/lib/pwa/update";
 
 const size = (path: string) => { const b = readFileSync(path); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
@@ -16,6 +17,12 @@ describe("installable app", () => {
     const sw = readFileSync("public/sw.js", "utf8");
     expect(sw).toContain("url.origin !== self.location.origin");
     expect(sw).toContain('respondWith(fetch(request).catch(() => caches.match("/offline.html")))');
+  });
+  it("reports a new version only when both builds are known and differ", () => {
+    expect([isNewer("2", "1"), isNewer("1", "1"), isNewer("", "1"), isNewer("2", ""), isNewer(undefined, "1")]).toEqual([true, false, false, false, false]);
+  });
+  it("keeps the meeting screen free of page refreshes, which would reload after a deployment", () => {
+    for (const file of ["room", "meeting-room", "time-left"]) expect(readFileSync(`src/components/meetings/${file}.tsx`, "utf8")).not.toContain("router.refresh");
   });
   it("does not offer again for 30 days after dismissal", () => {
     const day = 86_400_000;

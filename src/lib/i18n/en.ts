@@ -740,6 +740,8 @@ export const en = {
   "cta.body": "Create an account and open your first room.",
   "carousel.play": "Start automatic sliding",
   "carousel.pause": "Pause automatic sliding",
+  "update.ready": "A new version of AZLA is ready.",
+  "update.now": "Update now",
   "pwa.install": "Install AZLA",
   "pwa.title": "AZLA as an app",
   "pwa.body": "Add AZLA to your device and open it in its own window. The website keeps working as usual.",

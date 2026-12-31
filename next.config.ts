@@ -5,7 +5,11 @@ import { PRIVATE_SECTIONS } from "./src/lib/seo";
 const subdomain = process.env.DIGITAL_SAMBA_SUBDOMAIN?.trim() ?? "";
 const media = /^[a-z0-9-]+$/.test(subdomain) ? `(self "https://${subdomain}.digitalsamba.com")` : "(self)";
 
+// One value per build, shared by the browser code and /api/version. Set once, so build workers agree.
+const buildId = (process.env.AZLA_BUILD_ID ||= String(Date.now()));
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_BUILD_ID: buildId },
   poweredByHeader: false,
   // Keeps a visited or prefetched page for 30 seconds in this browser tab only.
   // Server actions that change data or cookies (including sign-out) clear it.

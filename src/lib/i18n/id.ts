@@ -742,6 +742,8 @@ export const id: Record<MessageKey, string> = {
   "cta.body": "Buat akun dan buka ruangan pertama Anda.",
   "carousel.play": "Mulai geser otomatis",
   "carousel.pause": "Jeda geser otomatis",
+  "update.ready": "Versi baru AZLA sudah tersedia.",
+  "update.now": "Perbarui sekarang",
   "pwa.install": "Pasang AZLA",
   "pwa.title": "AZLA sebagai aplikasi",
   "pwa.body": "Tambahkan AZLA ke perangkat dan buka di jendela sendiri. Versi web tetap bisa dipakai.",

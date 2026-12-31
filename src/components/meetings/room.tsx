@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import { joinMeeting } from "@/lib/meetings/actions";
+import { RoomRefresh, useRoomData, useRoomRefresh } from "@/lib/meetings/refresh";
+import { setMeetingActive } from "@/lib/pwa/update";
 import type { Lobby, Person, RoomSettings } from "@/lib/meetings/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FormMessage } from "@/components/auth/forms";
@@ -22,17 +23,22 @@ const MeetingRoom = dynamic(() => import("./meeting-room").then((m) => m.Meeting
 
 /** Re-reads server data while the page is visible. */
 function usePolling(active: boolean, every: number) {
-  const router = useRouter();
+  const refresh = useRoomRefresh();
   useEffect(() => {
     if (!active) return;
-    const id = setInterval(() => { if (!document.hidden) router.refresh(); }, every);
+    const id = setInterval(() => { if (!document.hidden) void refresh(); }, every);
     return () => clearInterval(id);
-  }, [active, every, router]);
+  }, [active, every, refresh]);
 }
 
 type Props = { lobby: Lobby; people: Person[]; settings: RoomSettings | null; userId: string; link: string; presenters: string[]; startedAt: string | null; timeLimit: { seconds: number; crowded: boolean } | null; maintenance: boolean; schedule: { starts_at: string; duration_minutes: number } | null };
 
-export function Room(props: Props) {
+export function Room(initial: Props) {
+  const [props, refresh] = useRoomData(initial);
+  return <RoomRefresh value={refresh}><RoomView {...props} /></RoomRefresh>;
+}
+
+function RoomView(props: Props) {
   const { lobby } = props;
   const { t } = useI18n();
   const closed = lobby.status === "ended" || lobby.status === "cancelled";
@@ -42,6 +48,12 @@ export function Room(props: Props) {
   const inside = !closed && lobby.mine === "admitted" && props.settings !== null;
   // Ordinary participants refresh less often to spare the server in large classes.
   const participant = props.people.some((p) => p.user_id === props.userId && p.role === "participant");
+  // While someone is in the call, the update notice stays away.
+  useEffect(() => {
+    if (!inside) return;
+    setMeetingActive(true);
+    return () => setMeetingActive(false);
+  }, [inside]);
   // In the meeting, LiveKit messages bring most changes at once; this is the fallback.
   usePolling(!closed && (lobby.mine === "admitted" || lobby.mine === "waiting"), lobby.mine === "waiting" ? 3000 : participant ? 8000 : 5000);
   return (

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
+import { useRoomRefresh } from "@/lib/meetings/refresh";
 import { cn } from "@/lib/utils";
 
 const WARN_SECONDS = 5 * 60;
@@ -10,7 +10,7 @@ const WARN_SECONDS = 5 * 60;
 /** Counts down a free meeting. The server decides the end; at zero this only asks it to look. */
 export function TimeLeft({ seconds, crowded }: { seconds: number; crowded: boolean }) {
   const { t } = useI18n();
-  const router = useRouter();
+  const refresh = useRoomRefresh();
   const [left, setLeft] = useState(seconds);
   useEffect(() => {
     const end = Date.now() + seconds * 1000;
@@ -18,10 +18,10 @@ export function TimeLeft({ seconds, crowded }: { seconds: number; crowded: boole
     const timer = setInterval(() => {
       const rest = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       setLeft(rest);
-      if (rest === 0 && overdue++ % 3 === 0) router.refresh();
+      if (rest === 0 && overdue++ % 3 === 0) void refresh();
     }, 1000);
     return () => clearInterval(timer);
-  }, [seconds, router]);
+  }, [seconds, refresh]);
   const clock = [Math.floor(left / 60), left % 60].map((n) => String(n).padStart(2, "0")).join(":");
   const warn = left <= WARN_SECONDS;
   return (

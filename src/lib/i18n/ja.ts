@@ -769,6 +769,8 @@ export const ja: Record<MessageKey, string> = {
   "cta.body": "アカウントを作って最初のルームを開きましょう。",
   "carousel.play": "自動スライドを開始",
   "carousel.pause": "自動スライドを停止",
+  "update.ready": "AZLA の新しいバージョンがあります。",
+  "update.now": "今すぐ更新",
   "pwa.install": "AZLA をインストール",
   "pwa.title": "アプリとして使う AZLA",
   "pwa.body": "端末に追加すると専用ウィンドウで開けます。ウェブ版もそのまま使えます。",

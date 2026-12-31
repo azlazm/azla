@@ -1,9 +1,10 @@
 /*
  * AZLA service worker. Deliberately small:
  *  - pages, API answers and Supabase or LiveKit traffic are never stored;
- *  - only build files with a hash in their name, the icons and the offline page are cached.
+ *  - only build files with a hash in their name, the icons and the offline page are cached;
+ *  - icons keep their names between releases, so the network is asked first for them.
  */
-const CACHE = "azla-v2";
+const CACHE = "azla-v3";
 const SHELL = ["/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
@@ -29,7 +30,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/icons/")) {
+    event.respondWith(
+      fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+        }
+        return response;
+      }).catch(() => caches.match(request).then((hit) => hit || Response.error())),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(request).then((hit) => hit || fetch(request).then((response) => {
         if (response.ok) {

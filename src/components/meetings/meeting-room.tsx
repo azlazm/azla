@@ -43,6 +43,7 @@ import { ReportForm } from "./report-form";
 import { CopyButton, meetingTitle } from "./common";
 import { HandQueue, HandToasts, useHandAlerts } from "./hands";
 import { TimeLeft } from "./time-left";
+import { useRoomRefresh } from "@/lib/meetings/refresh";
 import { BackupStage } from "./backup-stage";
 import { useBackup } from "@/lib/video/use-backup";
 import { ToolButton } from "./toolbar";
@@ -95,6 +96,7 @@ export function MeetingRoom(props: Props) {
 function Meeting({ room, lobby, people, settings, userId, link, presenters, schedule, startedAt, timeLimit, maintenance }: Props & { room: Room }) {
   const { t } = useI18n();
   const router = useRouter();
+  const refresh = useRoomRefresh();
   const area = useVisibleArea();
   const box = useRef<HTMLDivElement>(null);
 
@@ -135,17 +137,17 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
   // While on the backup there are no LiveKit messages to announce changes.
   useEffect(() => {
     if (!onBackup) return;
-    const id = setInterval(() => router.refresh(), 15000);
+    const id = setInterval(() => void refresh(), 15000);
     return () => clearInterval(id);
-  }, [onBackup, router]);
+  }, [onBackup, refresh]);
   // The meeting ended, the person was removed, or maintenance started.
-  useEffect(() => { if (connection === null) router.refresh(); }, [connection, router]);
+  useEffect(() => { if (connection === null) void refresh(); }, [connection, refresh]);
   // Learn the reason for a sudden disconnect without waiting for the next refresh.
   useEffect(() => {
-    const look = () => router.refresh();
+    const look = () => void refresh();
     room.on(RoomEvent.Disconnected, look);
     return () => { room.off(RoomEvent.Disconnected, look); };
-  }, [room, router]);
+  }, [room, refresh]);
   const [mic, setMic] = useState(true);
   const [camera, setCamera] = useState(true);
   const [hd, setHd] = useState(true);
@@ -231,7 +233,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     else if (signal.type === "reaction") float(signal.emoji, admitted.find((p) => p.user_id === sender)?.display_name ?? "", signal.id);
     else if (signal.type === "refresh" && Date.now() - lastRefresh.current > 500) {
       lastRefresh.current = Date.now();
-      router.refresh();
+      void refresh();
     }
   });
 
@@ -296,7 +298,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
 
   // A presenter change reaches LiveKit first; fetch the matching buttons right away.
   const canPublish = useLocalParticipantPermissions()?.canPublish;
-  useEffect(() => { router.refresh(); }, [canPublish, router]);
+  useEffect(() => { void refresh(); }, [canPublish, refresh]);
 
   // Host actions go through the server, then everyone else is told to refresh.
   const [pending, start] = useTransition();
@@ -306,7 +308,7 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
     setNotice(null);
     setError(null);
     const began = performance.now();
-    const done = await job();
+    const done = await job().catch(() => false);
     record("server", performance.now() - began);
     if (done) publish({ type: "refresh" });
     else setError("auth.failed");
@@ -314,12 +316,16 @@ function Meeting({ room, lobby, people, settings, userId, link, presenters, sche
   const changeSetting = (key: SettingKey, value: boolean) => start(async () => {
     setOptimistic({ ...settings, [key]: value });
     const began = performance.now();
-    const done = await updateSetting(lobby.id, key, value);
+    const done = await updateSetting(lobby.id, key, value).catch(() => false);
     record("server", performance.now() - began);
     if (done) publish({ type: "refresh" });
     else setError("auth.failed");
   });
-  const stop = (user: string | null, action: ModerationAction) => start(async () => setNotice(await moderate(lobby.id, user, action)));
+  const stop = (user: string | null, action: ModerationAction) => start(async () => {
+    const result = await moderate(lobby.id, user, action).catch(() => null);
+    if (result === null) setError("auth.failed");
+    else setNotice(result);
+  });
   const act = (person: Person, action: ManageAction) => {
     if ((action === "remove" || action === "transfer") && !window.confirm(`${t(`manage.${action}`)}: ${person.display_name}?`)) return;
     run(() => manageParticipant(lobby.id, person.user_id, action));
