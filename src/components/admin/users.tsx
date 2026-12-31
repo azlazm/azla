@@ -13,7 +13,6 @@ import { Field, FormMessage } from "@/components/auth/forms";
 import { LocalTime } from "@/components/meetings/common";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PaymentPanel, type PaymentAdmin } from "./payments";
-import { AdminShell } from "./shell";
 
 const control = "h-11 rounded-xl border border-border bg-background px-3";
 const box = "grid gap-3 rounded-2xl border border-border p-4";
@@ -22,7 +21,7 @@ export function UsersView({ rows, total, search, state, page }: { rows: UserRow[
   const { t } = useI18n();
   const to = (p: number) => `/admin/users?${new URLSearchParams({ q: search, state: state ?? "", page: String(p) })}`;
   return (
-    <AdminShell current="users">
+    <>
       <form action="/admin/users" className="flex flex-wrap gap-2">
         <input name="q" defaultValue={search} maxLength={100} placeholder={t("users.search")} aria-label={t("users.search")} className={`${control} min-w-0 flex-1`} />
         <select name="state" defaultValue={state ?? ""} aria-label={t("users.state")} className={control}>
@@ -50,7 +49,7 @@ export function UsersView({ rows, total, search, state, page }: { rows: UserRow[
         {page > 1 && <Link href={to(page - 1)} className={buttonVariants({ variant: "outline" })}>{t("users.previous")}</Link>}
         {page * 20 < total && <Link href={to(page + 1)} className={buttonVariants({ variant: "outline" })}>{t("users.next")}</Link>}
       </div>
-    </AdminShell>
+    </>
   );
 }
 
@@ -105,7 +104,7 @@ function PremiumSection({ userId, premium, superAdmin }: { userId: string; premi
 export function PremiumAccounts({ rows, payments }: { rows: PremiumRow[]; payments: PaymentAdmin | null }) {
   const { t } = useI18n();
   return (
-    <AdminShell current="premium">
+    <>
       {payments && <PaymentPanel {...payments} />}
       <h2 className="font-semibold">{t("admin.stat.premium")}</h2>
       <p className="text-sm text-muted-foreground">{t("premium.manageHint")}</p>
@@ -120,7 +119,7 @@ export function PremiumAccounts({ rows, payments }: { rows: PremiumRow[]; paymen
           </li>
         ))}
       </ul>
-    </AdminShell>
+    </>
   );
 }
 
@@ -145,7 +144,7 @@ export function UserView({ user, self, superAdmin, premium }: { user: UserDetail
   if (user.reason && user.state !== "active") facts.push([t("users.reason"), user.reason]);
   if (user.until && user.state === "suspended") facts.push([t("users.until"), <LocalTime key="u" value={user.until} />]);
   return (
-    <AdminShell current="users">
+    <>
       <div><Link href="/admin/users" className="text-sm underline underline-offset-4">{t("users.back")}</Link><h1 className="mt-2 text-2xl font-bold">{user.display_name}</h1></div>
       <dl className={`${box} sm:grid-cols-2`}>
         {facts.map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="break-all">{value}</dd></div>)}
@@ -210,6 +209,6 @@ export function UserView({ user, self, superAdmin, premium }: { user: UserDetail
           </ul>
         </section>
       )}
-    </AdminShell>
+    </>
   );
 }

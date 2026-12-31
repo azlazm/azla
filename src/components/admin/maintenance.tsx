@@ -6,15 +6,14 @@ import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 import { FormMessage } from "@/components/auth/forms";
 import { Button } from "@/components/ui/button";
-import { AdminShell } from "./shell";
 
 export type MaintenanceSettings = { enabled: boolean; message: string; updated_at: string; live: number };
 
 export function MaintenanceView({ settings }: { settings: MaintenanceSettings | null }) {
   return (
-    <AdminShell current="maintenance">
+    <>
       {settings ? <Form settings={settings} /> : <Failed />}
-    </AdminShell>
+    </>
   );
 }
 

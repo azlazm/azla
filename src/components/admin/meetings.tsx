@@ -8,7 +8,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import { FormMessage } from "@/components/auth/forms";
 import { LocalTime, meetingTitle } from "@/components/meetings/common";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { AdminShell } from "./shell";
 import { Pager } from "./pager";
 
 const control = "h-11 min-w-0 rounded-xl border border-border bg-background px-3";
@@ -29,7 +28,7 @@ export function MeetingsView({ result, search, status, sort, page }: Props) {
     return `/admin/meetings${q.size ? `?${q}` : ""}`;
   };
   return (
-    <AdminShell current="meetings">
+    <>
       <form action="/admin/meetings" className="flex flex-wrap items-center gap-2">
         <input name="q" type="search" defaultValue={search} maxLength={100} placeholder={t("moderation.search")} aria-label={t("moderation.search")} className={`${control} flex-1`} />
         {status && <input type="hidden" name="status" value={status} />}
@@ -64,7 +63,7 @@ export function MeetingsView({ result, search, status, sort, page }: Props) {
         </ul>
       )}
       {result && <Pager page={page} total={result.total} href={(p) => href({ page: p })} />}
-    </AdminShell>
+    </>
   );
 }
 
@@ -98,7 +97,7 @@ export function MeetingDetailView({ meeting: m, connected }: { meeting: AdminMee
     ["meeting.waitingRoom", t(m.waiting_room ? "common.yes" : "common.no")], ["moderation.locked", t(m.locked ? "common.yes" : "common.no")],
   ] as const;
   return (
-    <AdminShell current="meetings">
+    <>
       <Link href="/admin/meetings" className="text-sm underline underline-offset-4">{t("common.back")}</Link>
       <h1 className="break-words text-2xl font-bold">{meetingTitle(m.title, t)}</h1>
       <dl className="grid gap-3 sm:grid-cols-2">
@@ -117,6 +116,6 @@ export function MeetingDetailView({ meeting: m, connected }: { meeting: AdminMee
       </section>
       {m.status === "live" && <CloseForm meeting={m.id} action="end" />}
       {m.status === "scheduled" && <CloseForm meeting={m.id} action="cancel" />}
-    </AdminShell>
+    </>
   );
 }

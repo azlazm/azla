@@ -9,7 +9,6 @@ import type { MessageKey } from "@/lib/i18n/en";
 import { FormMessage } from "@/components/auth/forms";
 import { LocalTime } from "@/components/meetings/common";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { AdminShell } from "./shell";
 import { Pager } from "./pager";
 
 const card = "rounded-2xl border border-border p-4";
@@ -106,7 +105,7 @@ export function ReportsView({ analytics: a, period, status, page, reports, super
   const href = (next: { period?: Period; status?: ReportStatus; page?: number }) =>
     `/admin/reports?period=${next.period ?? period}&status=${next.status ?? status}&page=${next.page ?? 1}`;
   return (
-    <AdminShell current="reports">
+    <>
       {!a ? <p role="alert" className="text-red-500">{t("auth.failed")}</p> : (
         <>
           <p className="text-sm text-muted-foreground">{t("analytics.timezone")}: {a.tz}</p>
@@ -135,6 +134,6 @@ export function ReportsView({ analytics: a, period, status, page, reports, super
           : <ul className="grid gap-3">{reports.rows.map((r) => <Report key={`${r.id}-${r.status}`} report={r} />)}</ul>}
         {reports && <Pager page={page} total={reports.total} href={(p) => href({ page: p })} />}
       </section>
-    </AdminShell>
+    </>
   );
 }

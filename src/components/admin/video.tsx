@@ -7,7 +7,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/en";
 import { FormMessage } from "@/components/auth/forms";
 import { Button } from "@/components/ui/button";
-import { AdminShell } from "./shell";
 import { LiveKitUsageReport } from "./livekit-report";
 import type { LiveKitReport } from "@/lib/admin/livekit-report";
 
@@ -22,7 +21,7 @@ const field = "h-11 w-full rounded-xl border border-border bg-background px-3";
 const card = "grid content-start gap-3 rounded-2xl border border-border p-4";
 
 export function VideoView(props: Props) {
-  return <AdminShell current="video"><Content {...props} /></AdminShell>;
+  return <Content {...props} />;
 }
 
 function Content({ status, missing, report }: Props) {

@@ -7,7 +7,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import { FormMessage } from "@/components/auth/forms";
 import { LocalTime } from "@/components/meetings/common";
 import { Button } from "@/components/ui/button";
-import { AdminShell } from "./shell";
 
 const control = "w-full rounded-xl border border-border bg-background px-3 py-2";
 
@@ -15,7 +14,7 @@ export function AnnouncementsView({ items }: { items: Announcement[] | null }) {
   const { t, locale } = useI18n();
   const [state, run, pending] = useActionState(publishAnnouncement, {});
   return (
-    <AdminShell current="announcements">
+    <>
       <form className="grid max-w-xl gap-3 rounded-2xl border border-border p-4 text-sm" onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -43,6 +42,6 @@ export function AnnouncementsView({ items }: { items: Announcement[] | null }) {
           ))}
         </ul>
       )}
-    </AdminShell>
+    </>
   );
 }

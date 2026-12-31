@@ -10,7 +10,6 @@ import { FormMessage } from "@/components/auth/forms";
 import { LocalTime } from "@/components/meetings/common";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Pager } from "./pager";
-import { AdminShell } from "./shell";
 
 const control = "min-h-11 min-w-0 rounded-xl border border-border bg-background px-3";
 const card = "rounded-2xl border border-border p-4";
@@ -26,7 +25,7 @@ export function AppealsView({ data, page, q, status, sort }: Query & { data: { t
   const { t } = useI18n();
   const to = (p: number) => `/admin/appeals?${new URLSearchParams({ q, status: status ?? "", sort, page: String(p) })}`;
   return (
-    <AdminShell current="appeals">
+    <>
       <form action="/admin/appeals" className="flex flex-wrap gap-2 text-sm">
         <input name="q" defaultValue={q} aria-label={t("appeal.search")} placeholder={t("appeal.search")} className={`${control} flex-1`} />
         <select name="status" defaultValue={status ?? ""} aria-label={t("users.state")} className={control}>
@@ -55,7 +54,7 @@ export function AppealsView({ data, page, q, status, sort }: Query & { data: { t
           </ul>
         )}
       {data && <Pager page={page} total={data.total} href={to} />}
-    </AdminShell>
+    </>
   );
 }
 
@@ -71,7 +70,7 @@ export function AppealDetail({ appeal: a, evidence, canDecide }: { appeal: Admin
     startTransition(() => run(data));
   }
   return (
-    <AdminShell current="appeals">
+    <>
       <Link href="/admin/appeals" className="justify-self-start underline underline-offset-4">{t("appeal.title")}</Link>
       <article className={`${card} grid gap-3 text-sm`}>
         <h1 className="break-words text-xl font-bold">#{a.id} · {a.subject}</h1>
@@ -106,6 +105,6 @@ export function AppealDetail({ appeal: a, evidence, canDecide }: { appeal: Admin
         )}
         <FormMessage state={state} />
       </section>
-    </AdminShell>
+    </>
   );
 }

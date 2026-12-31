@@ -7,7 +7,6 @@ import type { MessageKey } from "@/lib/i18n/en";
 import { auditActions, type AuditRow, type Stats } from "@/lib/admin/types";
 import { LocalTime } from "@/components/meetings/common";
 import { buttonVariants } from "@/components/ui/button";
-import { AdminShell } from "./shell";
 
 function AuditTable({ rows }: { rows: AuditRow[] }) {
   const { t } = useI18n();
@@ -47,7 +46,7 @@ export function DashboardView({ stats, health, recent }: { stats: Stats | null; 
   const peak = Math.max(1, ...(stats?.signups.map((s) => s.count) ?? []));
   const status = (label: MessageKey, ok: boolean) => <li className="flex justify-between gap-3"><span>{t(label)}</span><span className={ok ? "" : "text-red-500"}>{t(ok ? "admin.ok" : "admin.down")}</span></li>;
   return (
-    <AdminShell current="dashboard">
+    <>
       {!stats && <p role="alert" className="text-red-500">{t("auth.failed")}</p>}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map(([label, value]) => (
@@ -73,7 +72,7 @@ export function DashboardView({ stats, health, recent }: { stats: Stats | null; 
         </div>
       </section>
       <section className="grid gap-3"><h2 className="font-semibold">{t("admin.recent")}</h2><AuditTable rows={recent} /></section>
-    </AdminShell>
+    </>
   );
 }
 
@@ -83,9 +82,9 @@ export function AuditView({ rows, action }: { rows: AuditRow[]; action: string |
     <Link key={label} href={value ? `/admin/audit-logs?action=${value}` : "/admin/audit-logs"} className={buttonVariants({ variant: action === value ? "default" : "outline" })}>{label}</Link>
   );
   return (
-    <AdminShell current="audit-logs">
+    <>
       <div className="flex flex-wrap gap-2">{filter(null, t("admin.all"))}{auditActions.map((a) => filter(a, t(`audit.${a}`)))}</div>
       <AuditTable rows={rows} />
-    </AdminShell>
+    </>
   );
 }

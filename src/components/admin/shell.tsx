@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { adminSignOut } from "@/lib/admin/actions";
 import { useI18n } from "@/lib/i18n/provider";
 import { LanguageSwitcher, ThemeSwitcher } from "@/components/preferences";
@@ -8,10 +9,14 @@ import { NotificationBell } from "@/components/notifications/center";
 import { NotificationProvider } from "@/components/notifications/provider";
 import { Button } from "@/components/ui/button";
 import { AdminDrawer } from "./drawer";
-import { AdminNav, type AdminPath } from "./nav";
+import { adminPages, AdminNav } from "./nav";
 
-export function AdminShell({ current, children }: { current: AdminPath; children: React.ReactNode }) {
+export function AdminFrame({ admin, children }: { admin: boolean; children: React.ReactNode }) {
   const { t } = useI18n();
+  const segment = usePathname().split("/")[2];
+  const current = adminPages.find(([path]) => path === segment)?.[0];
+  // The sign-in page, and anyone who is not a verified administrator, get no admin menu.
+  if (!admin || !current) return <>{children}</>;
   return (
     <main data-admin className="mx-auto grid w-full max-w-[96rem] grid-cols-[minmax(0,1fr)] gap-6 p-3 sm:p-6">
       <header className="flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 md:gap-3">
